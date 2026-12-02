@@ -58,7 +58,8 @@ Read with `get_article`, then send only what changes:
 - `EDIT_NOT_FOUND`: the text isn't there (typo, different whitespace, or someone changed it). Read again.
 - `EDIT_AMBIGUOUS` (with `matches`): include more surrounding text.
 - Diagnostics with line numbers: the edited Markdown is invalid; nothing was saved.
-- `STALE_DRAFT`: someone saved at the same moment. Read again and retry.
+- Edits made at the same moment as another save are re-applied to the newer draft automatically; you only get `EDIT_NOT_FOUND` if the other save changed the text you were replacing.
+- `STALE_DRAFT` comes only from a full rewrite (`update_article` with `expectedDraftVersion`): someone saved since you read. Read again and redo the change.
 
 Someone with the post open in the FrontLit editor sees your change when they return to the tab, or gets a "changed elsewhere" prompt if they had unsaved edits, so you won't silently overwrite each other.
 
