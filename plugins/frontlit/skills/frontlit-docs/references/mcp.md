@@ -20,6 +20,18 @@ When docs are editor-owned (`source: "editor"`), the pages live in FrontLit, not
 
 Edits are exact replacements on `draftMarkdown`, applied in order, all or nothing; each `old_str` must match exactly once. `EDIT_NOT_FOUND` or `EDIT_AMBIGUOUS` means read again or add surrounding text; diagnostics with line numbers mean the edited Markdown is invalid and nothing was saved; `STALE_DOCS_DRAFT` means someone saved at the same moment, so read again and retry. It writes the draft only: publish with `publish_documentation_page` when the user asks. Use `update_documentation_page` (with `expectedDraftVersion`) for title, slug or section changes and full rewrites, not for small body changes.
 
+## Translate editor-owned docs
+
+When docs are editor-owned, translations are pages too. The team's languages are `locales` in `get_documentation_settings`; changing them (`update_documentation_settings`) changes the public site, so only do it when the user asks.
+
+1. `list_documentation_pages({"needsTranslation": "fr"})` lists default-language pages whose French translation is missing or outdated; each listed page carries its existing translations and their state.
+2. Read the source with `get_documentation_page`.
+3. Missing: `create_documentation_page` with `translationOf` (the source `documentId`), `locale`, the translated `title`, `excerpt` and `markdown`. Don't set section or order (they come from the source); set `slug` only for a localized URL. `TRANSLATION_EXISTS` names the translation that already exists.
+4. Outdated: read the translation too (`list_documentation_pages({"locale": "fr"})` lists the language's pages), bring it in line with the source (`edit_documentation_page` for a few sections, `update_documentation_page` with `markdown` for a rewrite), then `update_documentation_page` with `markCurrent: true` and its current `expectedDraftVersion`. Set `markCurrent` only once the whole page matches the source.
+5. Publish every draft in one `publish_documentation_changes`, and only when the user asks: a translation goes live only with its source page published.
+
+Keep each source heading's anchor with `{#id}` on the translated heading and follow `writing.md`, "Translations". `TRANSLATION_FIELD_OWNED_BY_SOURCE` means the field (section, order) belongs to the source page.
+
 ## API reference (OpenAPI)
 
 The API reference is configured on the Git connection, separate from the docs folder. Discover the exact tool names and schemas first (they mirror the REST operations `getApiReference`, `previewApiReference`, `updateApiReference`).

@@ -250,6 +250,96 @@ assert.ok(!r.ok && r.text.includes("SECTION_COLLISION"), r.text);
   assert.match(r.text, /BROKEN_ANCHOR {2}\/c → \/docs\/c#install/);
 }
 
+// Relative links to .md files resolve against the linking file; their anchors are checked
+// on that file. Links outside the folder, to missing files and to .mdx files are broken.
+r = runFiles({
+  "guides/a.md": page("A", "") + "\n[B](./b.md#setup) and [home](../index.md).\n",
+  "guides/b.md": "---\ntitle: B\n---\n\n## Setup\n\nText.\n",
+  "index.md": page("Home"),
+});
+assert.ok(r.ok, r.text);
+for (const [href, why] of [
+  ["./b.md#missing", "BROKEN_ANCHOR"],
+  ["./c.md", "BROKEN_LINK"],
+  ["../../README.md", "outside the docs folder"],
+  ["./b.mdx", "BROKEN_LINK"],
+]) {
+  r = runFiles({ "guides/a.md": page("A") + `\n[x](${href})\n`, "guides/b.md": "---\ntitle: B\n---\n\n## Setup\n" });
+  assert.ok(!r.ok && r.text.includes(why), `${href}\n${r.text}`);
+}
+
+// Translations (docs i18n I19): both layouts for declared locales, any case. File names
+// need not be valid slugs; translations take their source's section and route.
+const i18nSections = (extra = "") =>
+  `{ "version": 1, "defaultLocale": "en", "locales": ["fr", "pt-BR"${extra}], "sections": [{ "folder": "guides", "name": "Guides", "order": 1, "labels": { "fr": "Guides pratiques" } }] }`;
+r = runFiles(
+  {
+    "_sections.json": i18nSections(),
+    "guides/inbox.md": "---\ntitle: Inbox\n---\n\n## Set up email\n\nSee [plans](../billing.md#plans).\n",
+    "billing.md": "---\ntitle: Billing\n---\n\n## Plans\n",
+    "fr/guides/inbox.md": "---\ntitle: Boîte\nslug: boite\n---\n\n## Configurer\n\nVoir [forfaits](../../billing.md#forfaits) et [ici](./inbox.md#configurer).\n",
+    "billing.fr.md": "---\ntitle: Facturation\n---\n\n## Forfaits\n",
+    "pt-BR/billing.md": page("Cobrança", "nav_order: 3\n"),
+  },
+  ["--tree"],
+);
+assert.ok(r.ok, r.text);
+assert.doesNotMatch(r.text, /INVALID_SLUG|SECTION/);
+assert.match(r.text, /IGNORED_NAV_ORDER/); // warning only
+assert.match(r.text, /fr: 2\/2 page\(s\) translated/);
+assert.match(r.text, /pt-BR: 1\/2 page\(s\) translated\n {4}missing: guides\/inbox\.md/);
+assert.match(r.text, /OK: 5 file\(s\), 2 public doc\(s\) and 3 translation\(s\)/);
+assert.doesNotMatch(r.text.split("Translations:")[0], /Boîte|Cobrança/); // the sidebar lists default-language pages
+
+// In a language folder, a link to a file the folder doesn't have lands on the default-language file.
+r = runFiles({
+  "_sections.json": i18nSections(),
+  "a.md": page("A"),
+  "b.md": "---\ntitle: B\n---\n\n## Plans\n",
+  "fr/a.md": page("A fr") + "\n[b](./b.md#plans)\n",
+});
+assert.ok(r.ok, r.text);
+
+// From a translation, a link to a translated page lands on the translation, so its anchor
+// is checked there; a same-page anchor is checked on the translation itself.
+for (const [link, ok] of [
+  ["/docs/b#plans", false],
+  ["/docs/b#forfaits", true],
+  ["./b.md#plans", false],
+  ["#ici", true],
+]) {
+  r = runFiles({
+    "_sections.json": i18nSections(),
+    "a.md": page("A"),
+    "b.md": "---\ntitle: B\n---\n\n## Plans\n",
+    "fr/a.md": "---\ntitle: A fr\nslug: a-fr\n---\n\n## Ici\n\n[b](" + link + ")\n",
+    "fr/b.md": "---\ntitle: B fr\n---\n\n## Forfaits\n",
+  });
+  assert.equal(r.ok, ok, `${link}\n${r.text}`);
+}
+
+// Orphans, duplicates, per-language routes, unsupported and undeclared codes.
+r = runFiles({ "_sections.json": i18nSections(), "a.md": page("A"), "fr/y.md": page("Y"), "fr/a.md": page("A1"), "a.fr.md": page("A2") });
+assert.ok(!r.ok && r.text.includes("ORPHAN_TRANSLATION") && r.text.includes("DUPLICATE_TRANSLATION"), r.text);
+r = runFiles({ "_sections.json": i18nSections(), "a.md": page("A"), "b.md": page("B"), "fr/a.md": page("A"), "fr/b.md": page("B", "slug: a\n") });
+assert.ok(!r.ok && r.text.includes("DUPLICATE_ROUTE  ") && r.text.includes("/fr/docs/a"), r.text);
+r = runFiles({ "_sections.json": i18nSections(), "a.md": page("A"), "b.md": page("B"), "fr/b.md": page("B", "slug: a\n") });
+assert.ok(r.ok, r.text);
+r = runFiles({ "_sections.json": i18nSections(', "xx"'), "a.md": page("A") });
+assert.ok(!r.ok && r.text.includes("INVALID_LOCALE"), r.text);
+r = runFiles({ "a.md": page("A"), "de/a.md": page("A de") });
+assert.ok(r.ok && r.text.includes("UNDECLARED_LOCALE"), r.text);
+
+// `## Title {#id}` sets a heading's anchor, so a translated heading keeps the source's link
+// target. Parsers older than docs i18n don't read it, so their run skips this part.
+r = run({ "a.md": "[x](/docs/b#setup)", "b.md": "## Configurer {#setup}" });
+if (withParser && !r.ok) console.log("Skipped the {#id} checks: the installed FrontLit parser predates them.");
+else {
+  assert.ok(r.ok, r.text);
+  r = run({ "a.md": "[x](/docs/b#configurer)", "b.md": "## Configurer {#setup}" });
+  assert.ok(!r.ok && r.text.includes("BROKEN_ANCHOR"), r.text);
+}
+
 // Blocks added in FrontLit #211: Button, WebPreview, H5P, success callouts, Tabs items
 // checks, and props a block needs before it can be published (INCOMPLETE_BLOCK). A
 // published parser older than that rejects them all, so its run skips this part.
