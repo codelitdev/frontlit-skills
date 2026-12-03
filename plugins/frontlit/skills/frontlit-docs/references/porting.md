@@ -137,7 +137,7 @@ It requests every old URL, follows the redirects and lists each one that doesn't
 
 ## Links and assets
 
-- Rewrite internal links to `/docs/<new-slug>` (with `#anchor` where present) and confirm each target exists in the port.
+- Internal links: relative links to Markdown files (`./inbox.md#setup`) can stay as they are, with `.mdx` changed to `.md` to match the converted files; `port.mjs` rewrites them to `/docs/<new-slug>#anchor`, which works too. Links to files outside the docs folder become routes or absolute `https://` URLs. Confirm each target exists in the port.
 - Anchors may change. Fumadocs, Docusaurus and GitHub turn every space into a hyphen, so `## Upload flow (drafts + sealing)` is `#upload-flow-drafts--sealing`. FrontLit turns each run of spaces into one hyphen: `#upload-flow-drafts-sealing`. Fix such links (the checker reports them as `BROKEN_ANCHOR`), and list in the PR any old anchors that change, because external links to them will open at the top of the page.
 - Links to generated pages you skipped (e.g. API reference): point to their current live URL as an absolute `https://` link.
 - Images in the repo (`/images/x.png`, `./img.png`, `/screenshots/x.png`): FrontLit cannot publish repo binaries (a local image path fails with `UNMANAGED_BINARY`). Pointing at the old site's copies (`port.mjs --assets-base`) works only while that site stays up, and the check lists them as `EXTERNAL_MEDIA`. To move them into the team's media library, see "Images" below. Prefer stable, unsigned URLs.
@@ -179,9 +179,29 @@ An error that stops a document from importing (`INVALID_DOCUMENT`, `UNSUPPORTED_
 
 `EXTERNAL_MEDIA` in the summary is informational: it lists images served from another site. It does not fail the check, but those images stop rendering if the other site goes away, so list them in the pull request.
 
+## Translated sites
+
+Port every language, keeping the source's layout (`format.md`, "Translations"). Declare the languages in `_sections.json` (`defaultLocale`, `locales`), mapping the source's codes to supported ones (`zh-Hans` → `zh-CN`, `pt` → `pt-BR`); a language FrontLit doesn't support stays out of the port, and the PR says so.
+
+| Source | FrontLit |
+| --- | --- |
+| Suffix files: Fumadocs dot parser (`x.fr.mdx`), Nextra 2/3, Hugo, MkDocs | `x.fr.md` next to `x.md` |
+| Language folders: Mintlify, Starlight, VitePress, Nextra 4, Fumadocs dir parser (`fr/x.mdx`) | `fr/x.md`, mirroring the default-language paths |
+| Docusaurus `i18n/<code>/docusaurus-plugin-content-docs/current/x.md` | `<code>/x.md`; translated sidebar labels in `current.json` → section `labels` |
+| Mintlify `navigation.languages` | The default language's tree sets sections and order; report pages that exist only in another language |
+| GitBook language spaces | One source space, plus a language folder per translated space |
+| Locale config (`i18n.locales`, `defaultLocale`) | `_sections.json` `defaultLocale` and `locales` |
+| Fumadocs `## Heading [#id]` | `## Heading {#id}` |
+
+- `port.mjs` converts one language at a time: run it on the default language first, then on each language's content into `<docs>/<code>/` (folder layout) or a scratch folder whose files you rename to `x.<code>.md` (suffix layout). Delete the `_sections.json` and `port-redirects.json` it writes for a language, and the `nav_order` it adds to translations (order comes from the source; the checker warns). A translation's `slug` is relative to `/<code>/docs`: drop a leading `<code>/` from the slugs it sets, and drop the slug when it equals the source page's route.
+- A translation needs a default-language file with the same path (`ORPHAN_TRANSLATION`). Translation-only pages, which Docusaurus and Mintlify allow, can't be ported as translations: report them.
+- Localized URLs already match FrontLit's `/<code>/docs/<slug>`, so they need no redirects unless a slug changed. Keep a localized slug with `slug:` in the translation.
+- `check.mjs` lists each language's missing translations; report them in the PR.
+
 ## Things to report in the pull request
 
 - Generated pages and how they were handled (API reference spec path and URL path, or skipped), with their current URLs.
 - Widgets removed, and tabs or components that could not be kept, per page.
 - URLs that could not be kept, old → new, and the redirect plan from `redirects.mjs` (prefix and renamed paths), even when setting it up comes later.
 - Images that need uploading, or that were moved with `images.mjs`.
+- For a translated site: languages ported (and any left out), translation-only pages, and pages still missing per language.

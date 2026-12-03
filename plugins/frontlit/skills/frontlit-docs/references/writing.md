@@ -25,9 +25,19 @@ FrontLit pages are read by people, found through search, and split into chunks b
 - Prefer tables for options and parameters; lists for sequences.
 - Link to the page that explains a concept instead of re-explaining it.
 
+## Translations
+
+- Translate prose, titles, descriptions, `nav_title`, image `alt` text, and `title` props on `<Callout>`, `<Card>`, `<Accordion>` and `<Tabs>` items.
+- Never translate code, identifiers, CLI flags, URLs, frontmatter keys, or component names and props other than those titles. A `<Tab value>` must keep matching its `items`.
+- Name UI elements as the product shows them in that language, if it is localized; otherwise keep the English labels, so readers find them on screen.
+- Keep the source's block structure and heading order, so citations and anchors line up across languages.
+- Keep every source heading's anchor: `## Configurer l'e-mail {#set-up-email}`. Without `{#id}`, translating the heading changes the anchor and links into the page break.
+- Leave internal links as they are; FrontLit sends readers to the page in their language when it exists.
+- Don't add `nav_order`; a translation sorts with its source.
+
 ## Before opening the pull request
 
 - Titles, descriptions and slugs are set; slugs match existing URLs when replacing pages.
 - Every internal link and anchor resolves.
 - No placeholder text, TODOs or invented API details.
-- New pages have a `nav_order` that places them sensibly in their section.
+- New pages have a `nav_order` that places them sensibly in their section (translations don't).

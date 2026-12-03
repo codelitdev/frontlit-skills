@@ -25,8 +25,20 @@ Names and orders sections. Without it, folder names are used as labels.
 }
 ```
 
-- Exactly these keys. `folder`: one segment, `[a-z0-9-]+`, unique. `name`: non-empty. `order`: integer, lower first.
+- Exactly these keys, plus the optional language keys below. `folder`: one segment, `[a-z0-9-]+`, unique. `name`: non-empty. `order`: integer, lower first.
 - A listed section with no pages is kept as an empty section.
+- For translated docs, add `defaultLocale` (default `en`), `locales` (the translation languages) and per-section `labels` (the section name in each language; a language without a label shows `name`). See "Translations".
+
+```json
+{
+  "version": 1,
+  "defaultLocale": "en",
+  "locales": ["fr", "pt-BR"],
+  "sections": [
+    { "folder": "guides", "name": "Guides", "order": 20, "labels": { "fr": "Guides pratiques", "pt-BR": "Guias" } }
+  ]
+}
+```
 
 ## Frontmatter
 
@@ -54,6 +66,39 @@ slug: quick-start
 nav_order: 20
 ---
 ```
+
+## Translations
+
+A repository translates its docs by declaring the languages in `_sections.json` (`locales`) and adding a translation file next to each page. Supported codes: `en`, `fr`, `de`, `es`, `pt-BR`, `ja`, `zh-CN` (any case, `_` or `-`; `zh-Hans`/`zh` mean `zh-CN`, `pt` means `pt-BR`). Any other code fails with `INVALID_LOCALE`.
+
+Two layouts; use the one the repository already uses (folder for a new setup). Mixing them is allowed, but a page may have only one translation per language (`DUPLICATE_TRANSLATION`).
+
+```text
+Folder layout                     Suffix layout
+docs/                             docs/
+  _sections.json                    _sections.json
+  getting-started.md                getting-started.md
+  guides/inbox.md                   getting-started.fr.md
+  fr/                               guides/inbox.md
+    getting-started.md              guides/inbox.fr.md
+    guides/inbox.md
+```
+
+- **Folder:** a top-level folder named after a declared language (`fr/`, `pt-BR/`) holds that language's pages at the same paths as the default-language pages. It is not a section.
+- **Suffix:** `<name>.<code>.md` translates `<name>.md` in the same folder.
+- Only declared codes count: without `"locales": ["fr"]`, `fr/` is an ordinary section and `x.fr.md` an ordinary page (whose route `x.fr` is invalid).
+- Every translation needs its default-language file (`ORPHAN_TRANSLATION`). A page without a translation shows the default-language page, with a notice, in that language.
+- URLs: `/<code>/docs/<slug>` (lowercase code), e.g. `/fr/docs/getting-started`. The default language stays at `/docs/<slug>`.
+
+Translation frontmatter:
+
+- Translate `title`, `description` and `nav_title`. A translation may set its own `slug` (unique among that language's pages); without one it uses the source page's route. `published`, `indexable` and `featured_image` work as usual; a translation is live only while its source page is.
+- Section and order come from the source page: don't set `nav_order` (it is ignored, with a warning).
+
+Headings and links:
+
+- Keep each source heading's anchor with `{#id}` on the translated heading: `## Configurer l'e-mail {#set-up-email}`. Links into the page keep working in every language.
+- Leave internal links as they are. A link to `/docs/<slug>` or `./page.md` from a French page goes to the French page when it is published, otherwise to the default-language one, and its anchor is checked on that page. Links that already include the language (`/fr/docs/<slug>`) are kept as written.
 
 ## Markdown
 
@@ -143,8 +188,8 @@ Rich blocks can't be nested inside inline text, and a block quote starting `> **
 
 ## Links
 
-- To another docs page: `/docs/<slug>`, e.g. `[Concepts](/docs/concepts)`. Relative links resolve against the current page's URL, so prefer the absolute `/docs/...` form. Do not link to `.md` files.
-- Anchors: `/docs/<slug>#<heading-id>`. A heading ID is the heading text lowercased, with everything except letters, digits, spaces, `_` and `-` removed, and each run of spaces turned into one hyphen: `Upload flow (drafts + sealing)` → `upload-flow-drafts-sealing`. Repeated headings get `-2`, `-3`.
+- To another docs page, link to its file with a relative path: `[Inbox](./inbox.md)`, `[Plans](../billing.md#plans)`. The path resolves against the linking file, and FrontLit turns it into the page's public URL. Links to the URL, `/docs/<slug>`, also work (prefer the absolute form; a relative URL resolves against the current page's URL). Link to `.md` files only inside the docs folder; for anything outside it (a README, source code) use its full `https://` URL.
+- Anchors: `./page.md#<heading-id>` or `/docs/<slug>#<heading-id>`. A heading ID is the heading text lowercased, with everything except letters, digits, spaces, `_` and `-` removed, and each run of spaces turned into one hyphen: `Upload flow (drafts + sealing)` → `upload-flow-drafts-sealing`. Repeated headings get `-2`, `-3`. `## Title {#custom-id}` sets the ID explicitly.
 - Every internal link and anchor must resolve to a page in this pull request or already published. Broken links block publication.
 - External links: `https://`, `http://`, `mailto:`.
 - Never link or embed private attachment paths (`/attachments/`, `/private/`, …) or expiring signed URLs (`?X-Amz-Signature=`, `?token=`, `?expires=` …); they fail with `UNSAFE_URL`.

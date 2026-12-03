@@ -32,6 +32,10 @@ const ICONS = JSON.parse(readFileSync(join(here, "schema/lucide-icons.json"), "u
 const ICON_NAMES = new Set(ICONS.icons);
 
 const RESERVED = ["api", "embed", "opengraph-image", "sitemap.xml", "robots.txt", "favicon.ico", "openapi.json", "_preview", "release-preview", "schema"];
+// Docs language prefixes (/fr/docs/…) are reserved too, so enabling a docs language never
+// collides with a page. Mirrors isReservedPageSlug in FrontLit's api-contract.
+const LOCALE_SEGMENTS = ["en", "fr", "de", "es", "pt-br", "ja", "zh-cn"];
+const isReserved = (slug) => RESERVED.includes(slug) || LOCALE_SEGMENTS.includes(slug.split("/")[0]);
 const FEED_PAGES = ["blog", "docs", "changelog"];
 const DYNAMIC_PREFIXES = ["/blog/", "/docs/", "/changelog/", "/help/"];
 const IMAGE_TYPES = [".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".avif"];
@@ -396,8 +400,8 @@ for (const name of entries) {
     error(file, "", "INVALID_PAGE_PATH", "Page file names are lowercase letters, numbers and hyphens, e.g. pricing.json.");
     continue;
   }
-  if (RESERVED.includes(slug)) {
-    error(file, "", "RESERVED_ROUTE", `/${slug} is reserved by the site.`);
+  if (isReserved(slug)) {
+    error(file, "", "RESERVED_ROUTE", `/${slug} is reserved by the site${RESERVED.includes(slug) ? "" : " for docs in that language"}.`);
     continue;
   }
   const text = readFileSync(file, "utf8");
@@ -485,7 +489,7 @@ const routes = new Set(pages.filter((p) => p.published).map((p) => p.route));
 for (const r of site?.redirects ?? []) routes.add(r.from.replace(/\/+$/, "") || "/");
 const exists = (href) => {
   const target = href.split(/[?#]/)[0].replace(/\/+$/, "") || "/";
-  return routes.has(target) || DYNAMIC_PREFIXES.some((p) => target.startsWith(p)) || RESERVED.includes(target.slice(1));
+  return routes.has(target) || DYNAMIC_PREFIXES.some((p) => target.startsWith(p)) || isReserved(target.slice(1));
 };
 // In-page anchors: FrontLit ignores the #fragment, so a missing cssId is a warning.
 const anchors = new Map(

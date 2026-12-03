@@ -18,7 +18,7 @@ frontlit/
 
 - **File name = URL.** `pricing.json` → `/pricing`, `index.json` → `/`. Lowercase letters, digits and single hyphens only (`about-us.json`). No nested folders yet: `pages/solutions/x.json` is an error.
 - Only `.json` files become pages; other files in `pages/` are ignored. The folder can hold at most 200 entries (every file and folder counts, not only `.json`), and each page file must be under 2 MB.
-- **Reserved routes** can't be pages: `api`, `embed`, `opengraph-image`, `sitemap.xml`, `robots.txt`, `favicon.ico`, `openapi.json`, `_preview`, `release-preview`, `schema`.
+- **Reserved routes** can't be pages: `api`, `embed`, `opengraph-image`, `sitemap.xml`, `robots.txt`, `favicon.ico`, `openapi.json`, `_preview`, `release-preview`, `schema`, and the docs language codes `en`, `fr`, `de`, `es`, `pt-br`, `ja`, `zh-cn` (`fr.json` would collide with `/fr/docs`). Pages, the header and the footer are not translated.
 - **The folder is the whole site.** Every live page needs a file. A page that has no file goes offline when the folder syncs.
 - **Content feeds:** `blog.json`, `docs.json` and `changelog.json` must each contain exactly one `{ "name": "content-feed" }` block (where the article list, docs or updates render). No other page may have one. Article, doc and changelog entries themselves are not page files.
 

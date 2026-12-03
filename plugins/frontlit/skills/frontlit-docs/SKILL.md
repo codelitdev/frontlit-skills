@@ -1,6 +1,6 @@
 ---
 name: frontlit-docs
-description: Write, edit, or port documentation for FrontLit Docs in a Git repository. Use when the user wants to create or improve FrontLit docs pages, or migrate an existing docs site (Fumadocs, Docusaurus, Mintlify, Nextra, GitBook, VitePress, plain Markdown/MDX), including an OpenAPI-generated API reference, into a FrontLit-connected docs folder and open a pull request.
+description: Write, edit, translate, or port documentation for FrontLit Docs in a Git repository. Use when the user wants to create, improve or translate FrontLit docs pages, or migrate an existing docs site (Fumadocs, Docusaurus, Mintlify, Nextra, GitBook, VitePress, plain Markdown/MDX), including an OpenAPI-generated API reference, into a FrontLit-connected docs folder and open a pull request.
 ---
 
 # FrontLit Docs
@@ -9,10 +9,10 @@ FrontLit publishes docs from a folder of Markdown files (with a small set of MDX
 
 Read these as needed:
 
-- `references/format.md`: the exact file, frontmatter, Markdown, link and section rules. **Read before writing any file.**
+- `references/format.md`: the exact file, frontmatter, Markdown, link, section and translation rules. **Read before writing any file.**
 - `references/mcp.md`: current tools for source ownership, unsaved-document validation, Git check reports, connection and scopes. Read when using MCP or diagnosing a remote validation failure.
 - `references/porting.md`: the conversion table for other docs frameworks, how to keep an older version of the docs alongside the new one, and how to diagnose a failed remote check. Read when porting or when the remote check fails.
-- `references/writing.md`: how to write pages that work for readers, search and AI answers.
+- `references/writing.md`: how to write pages that work for readers, search and AI answers, and how to translate them.
 - `references/from-code.md`: writing docs that don't exist yet from the product's source code: inventory, splitting the work, checking claims, reporting bugs. Read before documenting a product or feature from its code.
 
 ## Choose Git or MCP
@@ -45,6 +45,16 @@ MCP is optional for ordinary repository edits: use the bundled checker and PR va
 5. **Plan the redirects; do not modify or delete the old docs site.** Old links must keep working. `scripts/redirects.mjs <port-redirects.json> --host=<old-host>` prints the redirect-domain setup (path prefix plus a rule per renamed page); put it in the pull request description, and check every target with `check.mjs --redirects=<map>`. Setting it up and retiring the old site happen after the user has checked the result, when asked: "Redirects and retiring the old site" in `references/porting.md`, in separate pull requests.
 6. Validate (step 3), then open one pull request containing all pages and `_sections.json`.
 
+## 2c. Translating docs
+
+1. **Languages.** Read `defaultLocale` and `locales` from `_sections.json`. If the language the user wants isn't there, add it (supported: `en`, `fr`, `de`, `es`, `pt-BR`, `ja`, `zh-CN`); adding a language publishes its `/<code>/docs` area once merged, so confirm with the user first. Add section `labels` for it.
+2. **Layout.** Keep the one in use: language folders (`fr/guides/inbox.md`) or suffixes (`guides/inbox.fr.md`). With no translations yet, use folders. See "Translations" in `references/format.md`.
+3. **Worklist.** `check.mjs` lists each language's missing pages, and translations whose source file has a later commit ("outdated"). Translate the missing ones; for an outdated one, read what changed in the source since the translation was last committed (`git diff $(git log -1 --format=%H -- <translation>) -- <source>`) and update the matching sections.
+4. **Translate** following "Translations" in `references/writing.md`: same structure, `{#id}` on every translated heading, code and identifiers untouched, no `nav_order`.
+5. Validate (step 3), then open **one pull request per language**. Its description lists the pages translated, the pages updated, and the pages still missing.
+
+If the docs are editor-owned (`get_documentation_settings` reports `source: "editor"`), translations are made in FrontLit, not in files: follow "Translate editor-owned docs" in `references/mcp.md`.
+
 ## 3. Validate before opening the pull request
 
 - If connected FrontLit MCP exposes `validate_documentation`, use its unsaved-document mode for changed document bodies and fix the returned diagnostics; see `references/mcp.md`. This complements the file checker; it does not validate Git YAML frontmatter or the complete candidate manifest.
@@ -54,7 +64,7 @@ MCP is optional for ordinary repository edits: use the bundled checker and PR va
   node <path-to-this-skill>/scripts/check.mjs <docs-folder> [--api-mount=<url-path>] [--tree] [--redirects=<map.json>]
   ```
 
-  It parses every page with FrontLit's own Markdown parser (the `@frontlit/text-editor` package the pull request check runs), which npm installs into a cache on the first run (about 100 MB; refreshed daily). So a page it accepts is a page FrontLit accepts, as of the latest published parser. Around that it checks what spans pages: sections, duplicate routes, broken internal links and anchors. When the parser can't be installed (offline, no npm) it says so and falls back to built-in rules that catch only the common failures; `--no-parser` forces that mode, `--parser=<dir>` loads the package from another `node_modules` (a local FrontLit build).
+  It parses every page with FrontLit's own Markdown parser (the `@frontlit/text-editor` package the pull request check runs), which npm installs into a cache on the first run (about 100 MB; refreshed daily). So a page it accepts is a page FrontLit accepts, as of the latest published parser. Around that it checks what spans pages: sections, duplicate routes, broken internal links (to routes or `.md` files) and anchors, and translations (pairing, per-language routes, the anchor on the page a link lands on). With `locales` declared it ends with each language's missing and outdated translations. When the parser can't be installed (offline, no npm) it says so and falls back to built-in rules that catch only the common failures; `--no-parser` forces that mode, `--parser=<dir>` loads the package from another `node_modules` (a local FrontLit build).
 
   If the site has an API reference, pass its URL path (e.g. `--api-mount=api`). Links under `/docs/<url-path>/` are generated pages, so the checker skips them instead of reporting them as broken.
 
