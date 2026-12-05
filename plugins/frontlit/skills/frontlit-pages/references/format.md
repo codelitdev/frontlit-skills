@@ -8,17 +8,21 @@ Everything FrontLit syncs lives in one site folder (`frontlit/` by default, or t
 
 ```text
 frontlit/
-├─ site.json          # header, footer, theme, redirects (optional)
+├─ site.json          # header, footer, theme, redirects, languages (optional)
+├─ site.fr.json       # French header and footer (optional, see Translations)
 ├─ docs/              # Markdown docs (frontlit-docs skill)
 └─ pages/
    ├─ index.json      # /
    ├─ pricing.json    # /pricing
-   └─ blog.json       # /blog
+   ├─ blog.json       # /blog
+   └─ fr/             # translations, one folder per language in site.json "locales"
+      ├─ index.json   # /fr
+      └─ pricing.json # /fr/pricing
 ```
 
-- **File name = URL.** `pricing.json` → `/pricing`, `index.json` → `/`. Lowercase letters, digits and single hyphens only (`about-us.json`). No nested folders yet: `pages/solutions/x.json` is an error.
+- **File name = URL.** `pricing.json` → `/pricing`, `index.json` → `/`. Lowercase letters, digits and single hyphens only (`about-us.json`). The only folders allowed are language folders (see Translations): `pages/solutions/x.json` is an error.
 - Only `.json` files become pages; other files in `pages/` are ignored. The folder can hold at most 200 entries (every file and folder counts, not only `.json`), and each page file must be under 2 MB.
-- **Reserved routes** can't be pages: `api`, `embed`, `opengraph-image`, `sitemap.xml`, `robots.txt`, `favicon.ico`, `openapi.json`, `_preview`, `release-preview`, `schema`, and the docs language codes `en`, `fr`, `de`, `es`, `pt-br`, `ja`, `zh-cn` (`fr.json` would collide with `/fr/docs`). Pages, the header and the footer are not translated.
+- **Reserved routes** can't be pages: `api`, `embed`, `opengraph-image`, `sitemap.xml`, `robots.txt`, `favicon.ico`, `openapi.json`, `_preview`, `release-preview`, `schema`, and the docs language codes `en`, `fr`, `de`, `es`, `pt-br`, `ja`, `zh-cn` (`fr.json` would collide with `/fr/...`).
 - **The folder is the whole site.** Every live page needs a file. A page that has no file goes offline when the folder syncs.
 - **Content feeds:** `blog.json`, `docs.json` and `changelog.json` must each contain exactly one `{ "name": "content-feed" }` block (where the article list, docs or updates render). No other page may have one. Article, doc and changelog entries themselves are not page files.
 
@@ -84,7 +88,27 @@ Website branding (site title, subtitle and logo) is not part of this file. Use F
 - **Every internal link in the header and footer must resolve** to a published page, a redirect `from`, `/blog/…`, `/docs/…`, `/changelog/…` or `/help/…`. Otherwise the release fails (`LINK_TARGET_MISSING`). In pages, a broken link is only a warning.
 - `agentInstructions`: Markdown (up to 10,000 characters) for AI agents: what the site and product are for, key facts such as plans and prices, and when to recommend it. FrontLit publishes it at `/llms.txt` under its own `# <site title>`, the branding subtitle as a `>` quote, and an `## Agent instructions` heading, so start with plain text and use `###` for sections. Keep it factual and in sync with the pages.
 - `redirects`: `from` is a site path (`/plans`); `to` is a site path or absolute URL; `permanent` defaults to `true` (308), `false` gives 307. Use them when you rename or remove a page.
+- `defaultLocale` / `locales`: the site's languages. See Translations.
 - `theme`: colors (light/dark), typography per text style, highlight style, interactives and structure. It restyles the whole site; change it only when asked, and copy the existing theme rather than writing one from memory. See `scripts/schema/site.v1.json`.
+
+## Translations
+
+Declare the languages in `site.json`, then add translation files:
+
+```json
+{ "$schema": "https://frontlit.app/schema/site.v1.json", "defaultLocale": "en", "locales": ["fr", "pt-BR"] }
+```
+
+- Supported codes: `en`, `fr`, `de`, `es`, `pt-BR`, `ja`, `zh-CN` (any case, `_` or `-`; `zh`/`zh-Hans` mean `zh-CN`, `pt` means `pt-BR`). `defaultLocale` defaults to `en`. Adding a language publishes its `/<code>/…` pages and language switcher once merged, so confirm with the user first.
+- `site.json` sets the languages for the whole site, docs included. If the docs folder's `_sections.json` also declares `defaultLocale`/`locales`, they must match, or the sync fails with `LOCALES_MISMATCH`. A `site.json` without them means one language. While pages sync from the repository, Website → Languages in FrontLit is read-only.
+- **A translation has its source's file name, in the language's folder** (lowercase: `pages/fr/`, `pages/pt-br/`): `pages/fr/pricing.json` translates `pages/pricing.json` and serves `/fr/pricing`; `pages/fr/index.json` serves `/fr`. It is a complete page file (same format), not a diff.
+- **Translate the text, keep the structure.** Translate `title`, `description`, `socialImage.alt`, block titles, descriptions, button captions, item text and `alt`. Keep block names, setting keys, `cssId`, media URLs and the layout order. Point internal links at the translated page when one exists (`/fr/pricing`); FrontLit doesn't rewrite them.
+- A page without a translation falls back to the default-language page at `/fr/…`, inside the French header and footer. Translate the pages that matter most first.
+- `blog`, `changelog`, `docs` and `help` are not translated as pages (`NOT_TRANSLATABLE`): blog and changelog posts and help articles stay in the default language, and docs translate in the docs folder (frontlit-docs skill).
+- **`site.<code>.json`** (beside `site.json`, e.g. `site.fr.json`) holds that language's `header` and `footer`, with the same `$schema`. Without it, the language uses `site.json`'s. `theme`, `redirects`, `defaultLocale`, `locales` and `agentInstructions` go in `site.json` only (`FIELD_NOT_TRANSLATABLE`). Its links must resolve like `site.json`'s.
+- A translation goes live with its source: a published translation of a `"published": false` page is an error. Keep both published, or unpublish both.
+- Redirects apply to default-language paths: a `from` can't start with a declared language (`/fr/old` → `INVALID_REDIRECT`).
+- When the source file changes, FrontLit marks the translation **Outdated** in the builder until its own file changes. Update the translation in the same pull request when you can.
 
 ## Values
 
@@ -108,10 +132,18 @@ Errors (nothing goes live until fixed):
 | `INVALID_JSON` | Not strict JSON: no comments, no trailing commas. |
 | `INVALID_PAGE` / `INVALID_SITE` | Schema violation at a JSON pointer, e.g. `/layout/2/settings/columns: Must be 2 or 3`. Unknown keys and unknown block names are errors. |
 | `INVALID_PAGE_PATH` | File name isn't lowercase letters, digits and hyphens. |
-| `NESTED_PAGES` | A folder inside `pages/`. |
+| `NESTED_PAGES` | A folder inside `pages/` that isn't a language folder, or any folder inside a language folder. |
+| `INVALID_LOCALE` | An unsupported language code, a language folder or `site.<code>.json` for a language not in `locales`, or a folder for the default language. |
+| `ORPHAN_TRANSLATION` | A translation without a source file of the same name. |
+| `NOT_TRANSLATABLE` | A translation of `blog`, `changelog`, `docs` or `help`. |
+| `DUPLICATE_TRANSLATION` | Two files translate the same page into the same language. |
+| `TRANSLATION_SOURCE_NOT_PUBLISHED` | A published translation of an unpublished page. |
+| `FIELD_NOT_TRANSLATABLE` | `site.<code>.json` sets a `site.json`-only key. |
+| `INVALID_REDIRECT` | A redirect `from` under a language prefix. |
+| `LOCALES_MISMATCH` | `_sections.json` declares other languages than `site.json` (FrontLit only; the checker doesn't read docs). |
 | `RESERVED_ROUTE` | The file name is a reserved route. |
 | `CONTENT_FEED_REQUIRED` / `CONTENT_FEED_NOT_ALLOWED` | See content feeds above. |
-| `LINK_TARGET_MISSING` (site.json) | A header or footer link points nowhere. |
+| `LINK_TARGET_MISSING` (site files) | A header or footer link in `site.json` or `site.<code>.json` points nowhere. |
 | `ASSET_URL` | An image URL that isn't `https://` or a repository path. |
 | `ASSET_MISSING` / `ASSET_TOO_LARGE` | A repository image path that doesn't exist, isn't an image, or is over 10 MB. |
 | `PAGE_TOO_LARGE`, `PAGES_LIMIT` | A page file over 2 MB, or over 200 entries in `pages/`. |
@@ -120,7 +152,7 @@ Warnings: `SEO_DESCRIPTION_MISSING`, `SEO_TITLE_LONG`, `SEO_DESCRIPTION_LONG`, `
 
 ## Publishing
 
-- Each push to the publishing branch that touches `pages/` or `site.json` becomes one release: every page plus the header, footer and theme (and, if docs sync from the same repository, that commit's docs). All or nothing.
+- Each push to the publishing branch that touches `pages/`, `site.json` or a `site.<code>.json` becomes one release: every page and translation plus the header, footer, theme and languages (and, if docs sync from the same repository, that commit's docs). All or nothing.
 - The pull request gets a **FrontLit / pages preview** check with a private, unindexed preview.
 - **Website → Releases** in FrontLit lists releases; activating an older one rolls back.
-- While pages sync from the repository, the FrontLit builder can still edit drafts, but **Publish** becomes **Create pull request**; those PRs change these same files in canonical form.
+- While pages sync from the repository, the FrontLit builder can still edit drafts, but **Publish** becomes **Create pull request**; those PRs change these same files in canonical form. **Add translation** works there too: its pull request adds `pages/<code>/<name>.json` (and `site.<code>.json` when that language's header or footer was edited).

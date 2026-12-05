@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Pre-check FrontLit page files: node check.mjs [site-folder | pages-folder] [--fix] [--changed]
-// Validates <site folder>/pages/*.json and <site folder>/site.json against the
+// Validates <site folder>/pages/*.json, pages/<locale>/*.json translations,
+// <site folder>/site.json and site.<locale>.json against the
 // bundled page.v1 / site.v1 JSON Schemas plus FrontLit's import rules. Run it
-// from the repository root. --fix also rewrites valid pages and site.json in
+// from the repository root. --fix also rewrites valid pages and site files in
 // canonical form (after validating; nothing is written if there are errors).
 // FrontLit's own sync is authoritative; this catches problems before pushing.
 // No dependencies.
@@ -36,6 +37,18 @@ const RESERVED = ["api", "embed", "opengraph-image", "sitemap.xml", "robots.txt"
 // collides with a page. Mirrors isReservedPageSlug in FrontLit's api-contract.
 const LOCALE_SEGMENTS = ["en", "fr", "de", "es", "pt-br", "ja", "zh-cn"];
 const isReserved = (slug) => RESERVED.includes(slug) || LOCALE_SEGMENTS.includes(slug.split("/")[0]);
+// Supported languages and the other spellings FrontLit accepts (canonicalDocsLocale).
+const LOCALE_CODES = ["en", "fr", "de", "es", "pt-BR", "ja", "zh-CN"];
+const LOCALE_ALIASES = { "zh-hans": "zh-CN", zh: "zh-CN", pt: "pt-BR" };
+const canonicalLocale = (value) => {
+  if (typeof value !== "string") return null;
+  const key = value.trim().replace(/_/g, "-").toLowerCase();
+  return LOCALE_CODES.find((code) => code.toLowerCase() === key) ?? LOCALE_ALIASES[key] ?? null;
+};
+// Pages that stay in the default language (docs translate in the docs folder).
+const UNTRANSLATED = ["blog", "changelog", "docs", "help"];
+// Only site.json sets these; site.<locale>.json holds a language's header and footer.
+const SITE_ONLY_FIELDS = ["defaultLocale", "locales", "theme", "redirects", "agentInstructions"];
 const FEED_PAGES = ["blog", "docs", "changelog"];
 const DYNAMIC_PREFIXES = ["/blog/", "/docs/", "/changelog/", "/help/"];
 const IMAGE_TYPES = [".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".avif"];
@@ -46,11 +59,12 @@ const args = process.argv.slice(2);
 if (args.includes("--help") || args.includes("-h")) {
   console.log(`Usage: node check.mjs [site-folder | pages-folder] [--fix] [--changed]
 
-Checks <site>/pages/*.json and <site>/site.json against FrontLit's page.v1 / site.v1
-schemas and import rules. Run it from the repository root. With no folder, it looks
-for frontlit/pages or a pages folder whose files use the page.v1 schema.
+Checks <site>/pages/*.json, pages/<locale>/ translations, <site>/site.json and
+site.<locale>.json against FrontLit's page.v1 / site.v1 schemas and import rules.
+Run it from the repository root. With no folder, it looks for frontlit/pages or a
+pages folder whose files use the page.v1 schema.
 
-  --fix      after a clean check, rewrite pages and site.json in canonical form
+  --fix      after a clean check, rewrite pages and site files in canonical form
   --changed  show warnings in detail only for files changed since HEAD (or untracked);
              errors are always shown
   -h, --help show this help
@@ -380,6 +394,76 @@ function checkMarkdown(file, schema, value) {
   });
 }
 
+// --- site.json -----------------------------------------------------------
+
+let site = null;
+let siteText = null;
+if (existsSync(siteFile)) {
+  siteText = readFileSync(siteFile, "utf8");
+  const parsed = parseJson(siteFile, siteText);
+  if (parsed) {
+    const problems = [];
+    validate(SITE_SCHEMA, parsed.value, [], problems);
+    for (const p of problems) error(siteFile, ptr(p.path), "INVALID_SITE", p.message);
+    if (!problems.length) {
+      site = parsed.value;
+      if (site.$schema !== SITE_URL) warn(siteFile, "/$schema", "SCHEMA_URL", `Set "$schema": "${SITE_URL}".`);
+      checkMarkdown(siteFile, SITE_SCHEMA, site);
+      checkMedia(siteFile, SITE_SCHEMA, site);
+      checkStrings(siteFile, SITE_SCHEMA, site);
+    }
+  }
+}
+
+// Languages: site.json's defaultLocale and locales (mirrors FrontLit's importer).
+const languages = { defaultLocale: "en", locales: [] };
+if (site) {
+  if (site.defaultLocale !== undefined) {
+    const locale = canonicalLocale(site.defaultLocale);
+    if (locale) languages.defaultLocale = locale;
+    else error(siteFile, "/defaultLocale", "INVALID_LOCALE", `"${site.defaultLocale}" is not a supported language (${LOCALE_CODES.join(", ")}).`);
+  }
+  (site.locales ?? []).forEach((code, i) => {
+    const locale = canonicalLocale(code);
+    if (!locale) error(siteFile, `/locales/${i}`, "INVALID_LOCALE", `"${code}" is not a supported language (${LOCALE_CODES.join(", ")}).`);
+    else if (locale !== languages.defaultLocale && !languages.locales.includes(locale)) languages.locales.push(locale);
+  });
+  (site.redirects ?? []).forEach((r, i) => {
+    const segment = r.from.split("/")[1] ?? "";
+    if (languages.locales.includes(canonicalLocale(segment)))
+      error(siteFile, `/redirects/${i}/from`, "INVALID_REDIRECT", `Redirects apply to default-language paths; remove the /${segment} prefix.`);
+  });
+}
+
+// Each language's header and footer: site.<locale>.json beside site.json.
+const siteFiles = site ? [{ file: siteFile, site, text: siteText }] : [];
+for (const name of readdirSync(dirname(folder)).sort()) {
+  const match = /^site\.([^.]+)\.json$/.exec(name);
+  const locale = match && canonicalLocale(match[1]);
+  if (!locale) continue;
+  const file = join(dirname(folder), name);
+  if (!languages.locales.includes(locale)) {
+    error(file, "", "INVALID_LOCALE", `"${locale}" isn't in site.json's "locales", so ${name} isn't used.`);
+    continue;
+  }
+  const text = readFileSync(file, "utf8");
+  const parsed = parseJson(file, text);
+  if (!parsed) continue;
+  const extra = typeOf(parsed.value) === "object" ? SITE_ONLY_FIELDS.filter((field) => field in parsed.value) : [];
+  for (const field of extra)
+    error(file, `/${field}`, "FIELD_NOT_TRANSLATABLE", `"${field}" goes in site.json only; a language's file holds its header and footer.`);
+  if (extra.length) continue;
+  const problems = [];
+  validate(SITE_SCHEMA, parsed.value, [], problems);
+  for (const p of problems) error(file, ptr(p.path), "INVALID_SITE", p.message);
+  if (problems.length) continue;
+  if (parsed.value.$schema !== SITE_URL) warn(file, "/$schema", "SCHEMA_URL", `Set "$schema": "${SITE_URL}".`);
+  checkMarkdown(file, SITE_SCHEMA, parsed.value);
+  checkMedia(file, SITE_SCHEMA, parsed.value);
+  checkStrings(file, SITE_SCHEMA, parsed.value);
+  siteFiles.push({ file, site: parsed.value, text });
+}
+
 // --- Pages -----------------------------------------------------------------
 
 const entries = readdirSync(folder).sort();
@@ -387,13 +471,31 @@ const entries = readdirSync(folder).sort();
 const countEntries = (dir) =>
   readdirSync(dir).reduce((n, name) => n + 1 + (statSync(join(dir, name)).isDirectory() ? countEntries(join(dir, name)) : 0), 0);
 if (countEntries(folder) > LIMITS.files) error(folder, "", "PAGES_LIMIT", `More than ${LIMITS.files} entries in the pages folder (every file and folder counts, not only .json).`);
-const pages = [];
+// Default-language pages sit in the folder; translations in a folder per
+// language from site.json's "locales" (pages/fr/pricing.json).
+const pageFiles = [];
 for (const name of entries) {
   const file = join(folder, name);
-  if (statSync(file).isDirectory()) {
-    error(file, "", "NESTED_PAGES", "Pages must sit directly in the pages folder; nested folders aren't supported yet.");
+  if (!statSync(file).isDirectory()) {
+    pageFiles.push({ file, name, locale: null });
     continue;
   }
+  const locale = canonicalLocale(name);
+  if (!locale || !languages.locales.includes(locale)) {
+    if (!locale) error(file, "", "NESTED_PAGES", "Pages sit directly in the pages folder, or in a language folder such as pages/fr/.");
+    else if (locale === languages.defaultLocale) error(file, "", "INVALID_LOCALE", `${name}/ is the default language; its pages go directly in the pages folder.`);
+    else error(file, "", "INVALID_LOCALE", `${name}/ is a language folder, but "${locale}" isn't in site.json's "locales".`);
+    continue;
+  }
+  for (const inner of readdirSync(file).sort()) {
+    const innerFile = join(file, inner);
+    if (statSync(innerFile).isDirectory()) error(innerFile, "", "NESTED_PAGES", "Translations sit directly in their language folder, e.g. fr/pricing.json.");
+    else pageFiles.push({ file: innerFile, name: inner, locale });
+  }
+}
+const pages = [];
+const seen = new Set();
+for (const { file, name, locale } of pageFiles) {
   if (!name.endsWith(".json")) continue;
   const slug = name === "index.json" ? "" : name.slice(0, -5);
   if (slug && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
@@ -401,9 +503,18 @@ for (const name of entries) {
     continue;
   }
   if (isReserved(slug)) {
-    error(file, "", "RESERVED_ROUTE", `/${slug} is reserved by the site${RESERVED.includes(slug) ? "" : " for docs in that language"}.`);
+    error(file, "", "RESERVED_ROUTE", `/${slug} is reserved by the site${RESERVED.includes(slug) ? "" : " for that language"}.`);
     continue;
   }
+  if (locale && UNTRANSLATED.includes(slug)) {
+    error(file, "", "NOT_TRANSLATABLE", `/${slug} isn't translated as a page: blog, changelog and help desk stay in the default language, and docs translate in the docs folder.`);
+    continue;
+  }
+  if (seen.has(`${locale ?? ""}:${slug}`)) {
+    error(file, "", "DUPLICATE_TRANSLATION", `Another file is already the ${locale} translation of /${slug}.`);
+    continue;
+  }
+  seen.add(`${locale ?? ""}:${slug}`);
   const text = readFileSync(file, "utf8");
   if (Buffer.byteLength(text) > LIMITS.bytes) {
     error(file, "", "PAGE_TOO_LARGE", "Page files must be under 2 MB.");
@@ -412,14 +523,14 @@ for (const name of entries) {
   const route = slug ? `/${slug}` : "/";
   const parsed = parseJson(file, text);
   if (!parsed) {
-    pages.push({ file, route, published: true });
+    pages.push({ file, slug, locale, route, published: true });
     continue;
   }
   const page = parsed.value;
   const problems = [];
   validate(PAGE_SCHEMA, page, [], problems);
   for (const p of problems) error(file, ptr(p.path), "INVALID_PAGE", p.message);
-  pages.push({ file, route, published: page?.published !== false, page: problems.length ? null : page, text });
+  pages.push({ file, slug, locale, route, published: page?.published !== false, page: problems.length ? null : page, text });
   if (typeOf(page) === "object") {
     checkMarkdown(file, PAGE_SCHEMA, page);
     checkMedia(file, PAGE_SCHEMA, page);
@@ -462,30 +573,20 @@ for (const name of entries) {
   } else if (h1 !== 1) warn(file, "/layout", "HEADING_LEVEL", `${h1} H1 titles; use exactly one (the hero's).`);
 }
 
-// --- site.json -----------------------------------------------------------
-
-let site = null;
-let siteText = null;
-if (existsSync(siteFile)) {
-  siteText = readFileSync(siteFile, "utf8");
-  const parsed = parseJson(siteFile, siteText);
-  if (parsed) {
-    const problems = [];
-    validate(SITE_SCHEMA, parsed.value, [], problems);
-    for (const p of problems) error(siteFile, ptr(p.path), "INVALID_SITE", p.message);
-    if (!problems.length) {
-      site = parsed.value;
-      if (site.$schema !== SITE_URL) warn(siteFile, "/$schema", "SCHEMA_URL", `Set "$schema": "${SITE_URL}".`);
-      checkMarkdown(siteFile, SITE_SCHEMA, site);
-      checkMedia(siteFile, SITE_SCHEMA, site);
-      checkStrings(siteFile, SITE_SCHEMA, site);
-    }
-  }
+// A translation pairs with the default-language file of the same name, and
+// goes live only with it.
+const sources = new Map(pages.filter((p) => !p.locale).map((p) => [p.slug, p]));
+for (const p of pages.filter((p) => p.locale)) {
+  const source = sources.get(p.slug);
+  if (!source) error(p.file, "", "ORPHAN_TRANSLATION", `No ${relative(root, join(folder, `${p.slug || "index"}.json`))} to translate. A translation uses its source's file name.`);
+  else if (p.published && !source.published)
+    error(p.file, "/published", "TRANSLATION_SOURCE_NOT_PUBLISHED", `${relative(root, source.file)} is "published": false, so its translation can't go live. Publish the source too, or set "published": false here.`);
 }
 
 // --- Links -----------------------------------------------------------------
 
-const routes = new Set(pages.filter((p) => p.published).map((p) => p.route));
+// Translations serve under /<locale>/, which counts as reserved below.
+const routes = new Set(pages.filter((p) => p.published && !p.locale).map((p) => p.route));
 for (const r of site?.redirects ?? []) routes.add(r.from.replace(/\/+$/, "") || "/");
 const exists = (href) => {
   const target = href.split(/[?#]/)[0].replace(/\/+$/, "") || "/";
@@ -493,7 +594,7 @@ const exists = (href) => {
 };
 // In-page anchors: FrontLit ignores the #fragment, so a missing cssId is a warning.
 const anchors = new Map(
-  pages.filter((p) => p.page).map((p) => [p.route, new Set(p.page.layout.map((b) => b.settings?.cssId).filter(Boolean))]),
+  pages.filter((p) => p.page && !p.locale).map((p) => [p.route, new Set(p.page.layout.map((b) => b.settings?.cssId).filter(Boolean))]),
 );
 const checkAnchor = (file, link) => {
   const [rest, fragment] = link.href.split("#", 2);
@@ -503,11 +604,12 @@ const checkAnchor = (file, link) => {
   if (ids && !ids.has(decodeURIComponent(fragment)))
     warn(file, ptr(link.path), "ANCHOR_MISSING", `No block on ${route} has "cssId": "${fragment}", so ${link.href} won't scroll anywhere.`);
 };
-for (const part of ["header", "footer"])
-  for (const link of internalLinks(site?.[part], [part])) {
-    if (!exists(link.href)) error(siteFile, ptr(link.path), "LINK_TARGET_MISSING", `${link.href} isn't a published page; the release would fail.`);
-    else checkAnchor(siteFile, link);
-  }
+for (const { file, site: target } of siteFiles)
+  for (const part of ["header", "footer"])
+    for (const link of internalLinks(target[part], [part])) {
+      if (!exists(link.href)) error(file, ptr(link.path), "LINK_TARGET_MISSING", `${link.href} isn't a published page; the release would fail.`);
+      else checkAnchor(file, link);
+    }
 const blockSchemas = PAGE_SCHEMA.properties.layout.items.anyOf;
 for (const p of pages)
   if (p.page) {
@@ -538,9 +640,9 @@ if (fix && !errors.length) {
     const next = canonicalPage(p.page);
     if (next !== p.text) writeFileSync(p.file, next), changed++;
   }
-  if (site) {
-    const next = canonicalSite(site);
-    if (next !== siteText) writeFileSync(siteFile, next), changed++;
+  for (const s of siteFiles) {
+    const next = canonicalSite(s.site);
+    if (next !== s.text) writeFileSync(s.file, next), changed++;
   }
   console.log(`Formatted ${changed} file(s).`);
 }
@@ -558,4 +660,5 @@ if (errors.length) {
   if (ruleErrors) console.log(OUTDATED_HINT);
   process.exit(1);
 }
-console.log(`OK: ${pages.length} page(s)${site ? " and site.json" : ""}, ${warnings.length} warning(s)${BY}.`);
+const translations = pages.filter((p) => p.locale).length;
+console.log(`OK: ${pages.length - translations} page(s)${translations ? `, ${translations} translation(s)` : ""}${siteFiles.length ? ` and ${siteFiles.map((s) => relative(dirname(folder), s.file)).join(", ")}` : ""}, ${warnings.length} warning(s)${BY}.`);

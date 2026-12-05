@@ -69,7 +69,7 @@ nav_order: 20
 
 ## Translations
 
-A repository translates its docs by declaring the languages in `_sections.json` (`locales`) and adding a translation file next to each page. Supported codes: `en`, `fr`, `de`, `es`, `pt-BR`, `ja`, `zh-CN` (any case, `_` or `-`; `zh-Hans`/`zh` mean `zh-CN`, `pt` means `pt-BR`). Any other code fails with `INVALID_LOCALE`.
+A repository translates its docs by declaring the languages in `_sections.json` (`locales`) and adding a translation file next to each page. Supported codes: `en`, `fr`, `de`, `es`, `pt-BR`, `ja`, `zh-CN` (any case, `_` or `-`; `zh-Hans`/`zh` mean `zh-CN`, `pt` means `pt-BR`). Any other code fails with `INVALID_LOCALE`. When landing pages sync from the same repository, `site.json` declares the site's languages (frontlit-pages skill): leave them out of `_sections.json`, or keep them identical, otherwise the sync fails with `LOCALES_MISMATCH`.
 
 Two layouts; use the one the repository already uses (folder for a new setup). Mixing them is allowed, but a page may have only one translation per language (`DUPLICATE_TRANSLATION`).
 
