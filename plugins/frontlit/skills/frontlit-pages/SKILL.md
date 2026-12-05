@@ -1,12 +1,12 @@
 ---
 name: frontlit-pages
 description: >-
-  Write, design or edit FrontLit landing pages: as JSON files in a Git repository (`frontlit/pages/*.json` plus `frontlit/site.json` for the header, footer and theme) or in FrontLit's visual page builder. Covers block choice, copy, SEO, high-end section design and backgrounds, site-wide theme creation, and custom Embed snippets. Use when the user wants a new or improved website page across business domains (home, pricing, features, launch, about), wants to change the website name, branding, header, footer, redirects or theme, or wants to move builder pages into the repository. Not for docs (use frontlit-docs) or blog posts (use frontlit-articles).
+  Write, design or edit FrontLit landing pages: as JSON files in a Git repository (`frontlit/pages/*.json` plus `frontlit/site.json` for the header, footer and theme) or in FrontLit's visual page builder. Covers block choice, copy, translations (`pages/<locale>/`), SEO, high-end section design and backgrounds, site-wide theme creation, and custom Embed snippets. Use when the user wants a new or improved website page across business domains (home, pricing, features, launch, about), wants to translate pages, wants to change the website name, branding, header, footer, redirects or theme, or wants to move builder pages into the repository. Not for docs (use frontlit-docs) or blog posts (use frontlit-articles).
 ---
 
 # FrontLit Pages
 
-FrontLit can publish a site's landing pages from a folder of JSON files in the team's GitHub repository (GitHub only; GitLab and others aren't supported). Each file is one page built from FrontLit's blocks (hero, grid, pricing, FAQ…); `site.json` beside the folder holds the header, footer, theme and redirects. Every push to the publishing branch is validated and, if everything passes, published as one release. Your job is to write pages that pass on the first try, look designed rather than templated, and serve the website visitor’s actual purpose. Sites that edit pages in FrontLit's visual builder instead of Git use the same blocks and guidance; see `references/builder.md`.
+FrontLit can publish a site's landing pages from a folder of JSON files in the team's GitHub repository (GitHub only; GitLab and others aren't supported). Each file is one page built from FrontLit's blocks (hero, grid, pricing, FAQ…); `site.json` beside the folder holds the header, footer, theme, redirects and the site's languages; translations sit in `pages/<locale>/`. Every push to the publishing branch is validated and, if everything passes, published as one release. Your job is to write pages that pass on the first try, look designed rather than templated, and serve the website visitor’s actual purpose. Sites that edit pages in FrontLit's visual builder instead of Git use the same blocks and guidance; see `references/builder.md`.
 
 ## Choose the setting and source first
 
@@ -15,6 +15,7 @@ FrontLit can publish a site's landing pages from a folder of JSON files in the t
 | Website name, site title, or branding across the website | FrontLit branding; use `get_team_settings` → `update_team_settings` → `get_team_settings`, even when pages are Git-managed. See `references/mcp.md`. |
 | One page's search or social metadata | Page JSON SEO fields in Git; builder **Edit SEO settings** or MCP `edit_page` for builder-owned pages. See `references/seo.md`. |
 | The heading visitors read on a page | Hero block `settings.title`; this is separate from SEO and branding. |
+| Translating pages, or adding a language | `pages/<locale>/<name>.json` plus `locales` in `site.json` for Git-managed pages (`references/format.md` → Translations); builder **Add translation** otherwise (`references/builder.md`). |
 | Shared navigation, footer, theme or redirects | `site.json` for Git-managed pages; follow builder guidance for builder-owned pages. Branding is stored separately. |
 
 Interpret “site title” or “website name” as branding unless the user identifies a particular page or its SEO. Resolve remaining ambiguity from context, then ask only if the target is still unclear. A branding request must not be substituted with a homepage SEO edit. `site.json` has no branding/title field.
@@ -52,6 +53,7 @@ FrontLit's ICP is SaaS founders; the websites they create can serve any domain. 
    - One H1 per page, normally the hero. On blog, docs and changelog pages the content feed renders the H1, so a hero there uses `"titleLevel": "h2"`. A custom composition can own the H1; do not add a redundant hero merely to satisfy the checker. Verify the rendered heading hierarchy when embeds contain headings.
    - Never put a header or footer block in a page; edit `site.json` instead.
 4. Header and footer links must point at pages that exist (or the release fails). Adding a page the visitor should find? Add it to `site.json` too.
+5. **Translating** (see `references/format.md` → Translations): confirm the language is in `site.json` `locales` (adding one publishes it on merge; ask first). Copy the source to `pages/<code>/<same-name>.json` and translate only the text; keep blocks, keys, `cssId` and media. Point internal links at translated pages where they exist (`/fr/pricing`). Translate the header and footer in `site.<code>.json` if the language needs its own. When you change a source page, update its existing translations in the same pull request or list them as outdated.
 
 ## 3. Validate and format, then commit
 
@@ -61,7 +63,7 @@ Run the checker bundled with this skill (Node 18+, no dependencies). It is `scri
 node <path-to-this-skill>/scripts/check.mjs frontlit --fix
 ```
 
-It validates every page and `site.json` against the bundled `page.v1` / `site.v1` schemas and FrontLit's import rules (file names, reserved routes, content feeds, header/footer links, repository images), and warns about demo content, unknown icons, placeholders, heading levels, SEO fields and links. With `--fix`, and only when there are no errors, it then rewrites pages and `site.json` in canonical form (key order, settings equal to a block default dropped, 2-space indent, trailing newline: the form FrontLit writes). One run does both; fix the reported errors, rerun after changes, then commit. For existing sites, add `--changed` to expand warnings only for working-tree changes relative to HEAD, including staged and untracked files; the whole site is still validated and errors are always reported.
+It validates every page, translation, `site.json` and `site.<code>.json` against the bundled `page.v1` / `site.v1` schemas and FrontLit's import rules (file names, reserved routes, language folders and translation pairing, content feeds, header/footer links, repository images), and warns about demo content, unknown icons, placeholders, heading levels, SEO fields and links. With `--fix`, and only when there are no errors, it then rewrites pages and site files in canonical form (key order, settings equal to a block default dropped, 2-space indent, trailing newline: the form FrontLit writes). One run does both; fix the reported errors, rerun after changes, then commit. For existing sites, add `--changed` to expand warnings only for working-tree changes relative to HEAD, including staged and untracked files; the whole site is still validated and errors are always reported.
 
 - **Fix every error and actionable warning in files you changed.** Verify suspected false positives against the rendered page and document them rather than distorting the design to satisfy a checker limitation. Warnings in files you didn't touch: leave them, and list them in the pull request.
 - `DEMO_CONTENT` means a visible setting is unset and the block's demo copy would show. Set it, or `""` / `[]` to hide it.
@@ -88,7 +90,7 @@ If the FrontLit MCP server is connected, get the real branding from it instead o
 - Branch: `pages/<short-topic>`; target the connected publishing branch. Commit message: the same as the PR title.
 - Open it with `gh pr create` if the GitHub CLI is available; otherwise push the branch and give the user the GitHub compare link.
 - Title: what changed, e.g. `Add pricing page` or `Rework homepage hero and FAQ`.
-- Description: pages added or changed with their URLs, `site.json` changes (navigation, footer, redirects), images added, and any checker warnings you left on purpose.
+- Description: pages and translations added or changed with their URLs, `site.json` / `site.<code>.json` changes (navigation, footer, redirects), images added, and any checker warnings you left on purpose.
 - Remind the user that merging publishes every page in the folder as one release, that `"published": false` pages are merged but stay drafts, and that **Website → Releases** in FrontLit rolls back.
 
 ## Pages not in Git

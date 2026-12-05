@@ -46,6 +46,15 @@ Labels below are FrontLit's at the time of writing. If a label differs, look for
 - **Embed block:** **Type** is **URL** or **Script / iframe snippet**, the content goes in **Snippet**, and **Aspect ratio** should usually stay **Default (fit content)**.
   - In the editor a transparent overlay covers the embed, so its tabs and buttons can't be clicked there (#110). Test them locally; see `embeds.md`.
 
+## Translations
+
+- The site's languages are in **Website → Languages** (read-only when a repository declares them in `site.json` or `_sections.json`). Adding one publishes its language switcher, so only change it when asked.
+- **Website → Pages** shows a chip per language on each page. A missing one says **Add translation**: it creates the translation as a copy of the source and opens it. An existing one shows its status (draft, live, **Outdated** when the source changed since) and opens it.
+- Translate the text only (titles, descriptions, captions, alt, SEO); keep the blocks, order and anchors. Point internal links at translated pages (`/fr/pricing`) where they exist.
+- Each language can have its own header and footer: edit them while a translation of that language is open.
+- A translation publishes only after its source is live. When the repository owns the pages, **Create pull request** proposes `pages/<code>/<name>.json` (and `site.<code>.json` for that language's header or footer).
+- Blog, changelog, help and docs pages have no translations.
+
 ## Rich text and articles
 
 - **Pasting raw Markdown produces a code block,** not formatted text. Convert Markdown to HTML first (any Markdown converter), then paste it as HTML. From a script, dispatch a `paste` `ClipboardEvent` whose `clipboardData` has `text/html`. By hand, copy the rendered HTML from a browser tab.

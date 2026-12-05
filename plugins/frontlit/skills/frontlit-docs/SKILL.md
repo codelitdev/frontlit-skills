@@ -47,7 +47,7 @@ MCP is optional for ordinary repository edits: use the bundled checker and PR va
 
 ## 2c. Translating docs
 
-1. **Languages.** Read `defaultLocale` and `locales` from `_sections.json`. If the language the user wants isn't there, add it (supported: `en`, `fr`, `de`, `es`, `pt-BR`, `ja`, `zh-CN`); adding a language publishes its `/<code>/docs` area once merged, so confirm with the user first. Add section `labels` for it.
+1. **Languages.** Read `defaultLocale` and `locales` from `_sections.json` (or from `site.json` when landing pages sync from the repository too; it then owns the list, and `_sections.json` must match it or leave it out). If the language the user wants isn't there, add it (supported: `en`, `fr`, `de`, `es`, `pt-BR`, `ja`, `zh-CN`); adding a language publishes its `/<code>/docs` area once merged, so confirm with the user first. Add section `labels` for it.
 2. **Layout.** Keep the one in use: language folders (`fr/guides/inbox.md`) or suffixes (`guides/inbox.fr.md`). With no translations yet, use folders. See "Translations" in `references/format.md`.
 3. **Worklist.** `check.mjs` lists each language's missing pages, and translations whose source file has a later commit ("outdated"). Translate the missing ones; for an outdated one, read what changed in the source since the translation was last committed (`git diff $(git log -1 --format=%H -- <translation>) -- <source>`) and update the matching sections.
 4. **Translate** following "Translations" in `references/writing.md`: same structure, `{#id}` on every translated heading, code and identifiers untouched, no `nav_order`.
