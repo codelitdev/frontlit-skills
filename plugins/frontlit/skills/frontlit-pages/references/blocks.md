@@ -12,7 +12,7 @@ The editor's **SEO** panel is page-level metadata, outside the block list. For i
 | --- | --- | --- |
 | `cssId` | string | Anchor id, so `/#pricing` scrolls to the block. Give every section the header or a button links to an id. |
 | `verticalPadding` | `py-0` … `py-64` | Section spacing. Leave unset to follow the theme; use `py-8`/`py-10` to tighten a band, `py-24`+ for a big hero. |
-| `maxWidth` | `max-w-2xl` … `max-w-6xl` | Content width. Narrow (`max-w-3xl`) for prose and FAQs. |
+| `maxWidth` | `max-w-2xl` … `max-w-7xl` | Content width. Narrow (`max-w-3xl`) for prose and FAQs. |
 | `background` | object | Section background: `{ "type": "color", "backgroundColor": "#0f172a", "backgroundColorDark": "#020617" }`, `{ "type": "gradient", "backgroundImage": "linear-gradient(…)" }` or `{ "type": "image", "media": { "url": "…" }, "overlay": { "color": "#000", "blendMode": "normal", "opacity": 5 } }`. Always give a dark-mode value (`backgroundColorDark`, `backgroundImageDark`, `overlay.colorDark`) when you set a color. |
 
 Blocks with a title also take `titleLevel` (`h1` | `h2` | `h3`; the hero defaults to `h1`, every other block to `h2`) and `titleSize` (`{ "mobile": 32, "tablet": 40, "desktop": 56 }` in px; unset breakpoints keep the theme size; prefer leaving it unset).
