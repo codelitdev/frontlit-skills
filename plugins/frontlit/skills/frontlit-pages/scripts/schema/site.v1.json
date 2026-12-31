@@ -3179,6 +3179,45 @@
                 "dividers": {
                   "type": "boolean"
                 },
+                "animation": {
+                  "type": "object",
+                  "properties": {
+                    "effect": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "fade",
+                        "fade-up",
+                        "fade-down",
+                        "fade-left",
+                        "fade-right",
+                        "zoom-in",
+                        "blur"
+                      ]
+                    },
+                    "duration": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 3000,
+                      "description": "Length in ms; 700 when unset."
+                    },
+                    "delay": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 3000,
+                      "description": "Wait in ms before it starts."
+                    },
+                    "stagger": {
+                      "type": "boolean",
+                      "description": "Bring in the block's items (text lines, cards) one after another."
+                    }
+                  },
+                  "required": [
+                    "effect"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Entrance animation of every block that doesn't set its own."
+                },
                 "padding": {
                   "type": "object",
                   "properties": {

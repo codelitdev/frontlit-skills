@@ -84,7 +84,7 @@ Optional starting points; choose a structure for this site rather than following
 - **Texture behind text:** keep texture and glows behind text low-contrast. Push them to the edges with a mask (`gradientMaskImage`: `radial-gradient(ellipse at center, transparent 30%, black 75%)`). For **Image** backgrounds, add an overlay as well (Background → Image → overlay colour, opacity 2–5; Pattern backgrounds have no overlay).
 - **No busy image behind a headline** without an overlay. Prefer the image beside the text (`normal` layout) or below it (`media-below`).
 - **Check 390 px first.** Glows positioned for desktop often land behind the headline on mobile. The title shouldn't wrap one word per line, and buttons should be full-width or side by side, never overflowing.
-- **Motion:** never animate the hero text itself.
+- **Motion:** no looping or continuous motion on the hero text. A short entrance is fine (see Motion below), with no `delay`: the headline must be readable straight away.
 
 ## Section backgrounds
 
@@ -154,10 +154,22 @@ Tested recipes (swap the violet `155,120,214` / `177,145,234` for your accent):
 
 ## Motion
 
+### Entrances: use the `animation` setting
+
+Blocks can fade, slide or zoom in once as the visitor scrolls to them (settings: `blocks.md` → `animation`). Keep it quiet: the visitor should notice the content, not the effect.
+
+- **Add it when** the user asks for motion, for a new page or redesign whose direction suits it, or to match the site's other pages. Don't add it during a narrow edit.
+- **One effect for the whole site.** `{ "effect": "fade-up", "stagger": true }` suits most sites; `fade` is the calmer choice for editorial, legal and finance. Never give each section its own effect.
+- **Override a block only for a reason:** `fade-left` or `fade-right` when it follows the side the media is on, `none` for long reading text, or for an embed that has its own entrance.
+- **Timing:** leave `duration` unset, or stay within 500–800 ms. Leave `delay` unset; content that arrives late feels slow.
+- **`zoom-in` and `blur` sparingly**, on one highlight block at most. `blur` is the heaviest to draw on slow phones, so never make it the site-wide default.
+
+### Continuous motion: embeds and backgrounds
+
 Purposeful motion is welcome: a diagram that shows the flow, a slowly drifting glow, a logo strip. Rules:
 - Respect `prefers-reduced-motion`.
 - Nothing essential should depend on motion.
-- No motion on text people are reading.
+- No looping motion on text people are reading.
 - Usually no more than two moving things in view at once.
 
 ## Final visual QA

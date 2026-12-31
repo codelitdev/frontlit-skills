@@ -10,6 +10,10 @@
     {
       "name": "hero",
       "settings": {
+        "animation": {
+          "effect": "fade-up",
+          "stagger": true
+        },
         "preTitle": "New: Git sync",
         "title": "Your website, *reviewed like code*",
         "description": "Pages and docs live in your repository. Every pull request gets a preview; every merge publishes.",
@@ -55,6 +59,10 @@
       "name": "featured",
       "settings": {
         "cssId": "how-it-works",
+        "animation": {
+          "effect": "fade-up",
+          "stagger": true
+        },
         "layout": "numbered",
         "title": "Live in three steps",
         "items": [
@@ -76,6 +84,10 @@
     {
       "name": "content",
       "settings": {
+        "animation": {
+          "effect": "fade-up",
+          "stagger": true
+        },
         "title": "Previews before anything goes live",
         "body": "Every pull request that touches your pages gets a **private preview**, so reviewers see the real page, not a diff.\n\n- Desktop and mobile\n\n- Light and dark mode\n\n- Unindexed and expiring",
         "media": {
@@ -87,6 +99,10 @@
     {
       "name": "content",
       "settings": {
+        "animation": {
+          "effect": "fade-up",
+          "stagger": true
+        },
         "title": "Roll back in one click",
         "body": "Each merge is a release. If something looks wrong, activate the previous release from the dashboard and fix forward in Git.",
         "media": {
@@ -100,6 +116,10 @@
       "name": "pricing",
       "settings": {
         "cssId": "pricing",
+        "animation": {
+          "effect": "fade-up",
+          "stagger": true
+        },
         "title": "Included in every plan",
         "description": "Git sync costs nothing extra. See all plans on the [pricing page](/pricing).",
         "tiers": [
@@ -135,6 +155,10 @@
       "name": "faq",
       "settings": {
         "cssId": "faq",
+        "animation": {
+          "effect": "fade-up",
+          "stagger": true
+        },
         "title": "Questions about Git sync",
         "items": [
           {
@@ -155,6 +179,10 @@
     {
       "name": "banner",
       "settings": {
+        "animation": {
+          "effect": "fade-up",
+          "stagger": true
+        },
         "layout": "boxed",
         "title": "Ship your next page in a pull request",
         "description": "Connect a repository in two minutes.",
