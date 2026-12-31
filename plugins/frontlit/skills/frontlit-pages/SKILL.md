@@ -25,7 +25,7 @@ Discover relevant FrontLit tools before declaring MCP unavailable; clients may p
 Read these as needed:
 
 - `references/format.md`: files, page and `site.json` keys, Markdown, media, links, validation codes and canonical form. **Read before writing any file.**
-- `references/blocks.md`: every block, its settings and what it's good for. **Read before choosing blocks.** Includes `animation`, the built-in scroll entrance.
+- `references/blocks.md`: every block, its settings and what it's good for. **Read before choosing blocks.** Includes `animation`, the built-in scroll entrance. Also covers the header and footer, including header sub-menus.
 - `references/writing.md`: page structure, headings, copy and section recipes.
 - `references/seo.md`: page-level title, description, search visibility and social card image; builder, Git and MCP routes. **Read before creating a page or editing page SEO.**
 - `references/design.md`: page styles, section variations, page skeletons, hierarchy, rhythm, hero legibility, backgrounds (with `background-presets.json`), logo strips, diagrams and tables. **Read before planning a page**: pick a style first.

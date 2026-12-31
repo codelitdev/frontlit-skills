@@ -209,6 +209,17 @@ function validate(schema, value, path, out) {
   if (Array.isArray(value) && schema.items) value.forEach((v, i) => validate(schema.items, v, [...path, i], out));
 }
 
+// Rules FrontLit checks on site files that JSON Schema output leaves out.
+function validateSite(site, out) {
+  validate(SITE_SCHEMA, site, [], out);
+  const links = site?.header?.links;
+  if (Array.isArray(links))
+    links.forEach((link, i) => {
+      if (typeOf(link) === "object" && link.href === undefined && !link.items?.length)
+        out.push({ path: ["header", "links", i, "href"], message: "A link needs an href or items." });
+    });
+}
+
 // Walks value alongside its schema, calling visit(schema, value, path).
 function walk(schema, value, path, visit) {
   if (!schema) return;
@@ -403,7 +414,7 @@ if (existsSync(siteFile)) {
   const parsed = parseJson(siteFile, siteText);
   if (parsed) {
     const problems = [];
-    validate(SITE_SCHEMA, parsed.value, [], problems);
+    validateSite(parsed.value, problems);
     for (const p of problems) error(siteFile, ptr(p.path), "INVALID_SITE", p.message);
     if (!problems.length) {
       site = parsed.value;
@@ -454,7 +465,7 @@ for (const name of readdirSync(dirname(folder)).sort()) {
     error(file, `/${field}`, "FIELD_NOT_TRANSLATABLE", `"${field}" goes in site.json only; a language's file holds its header and footer.`);
   if (extra.length) continue;
   const problems = [];
-  validate(SITE_SCHEMA, parsed.value, [], problems);
+  validateSite(parsed.value, problems);
   for (const p of problems) error(file, ptr(p.path), "INVALID_SITE", p.message);
   if (problems.length) continue;
   if (parsed.value.$schema !== SITE_URL) warn(file, "/$schema", "SCHEMA_URL", `Set "$schema": "${SITE_URL}".`);

@@ -15,8 +15,27 @@
         "href": "/launch"
       },
       {
-        "label": "Docs",
-        "href": "/docs"
+        "label": "Resources",
+        "items": [
+          {
+            "label": "Docs",
+            "href": "/docs",
+            "description": "Guides and API reference.",
+            "icon": "BookOpen"
+          },
+          {
+            "label": "Blog",
+            "href": "/blog",
+            "description": "Product news and how-tos.",
+            "icon": "Newspaper"
+          },
+          {
+            "label": "Changelog",
+            "href": "/changelog",
+            "description": "What shipped, newest first.",
+            "icon": "History"
+          }
+        ]
       }
     ],
     "ctaLabel": "Start free",

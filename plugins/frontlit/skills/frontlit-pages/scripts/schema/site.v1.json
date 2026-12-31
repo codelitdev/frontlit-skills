@@ -3488,15 +3488,42 @@
               },
               "href": {
                 "type": "string",
-                "description": "A site path (\"/pricing\"), anchor (\"/#faq\") or absolute URL."
+                "description": "A site path (\"/pricing\"), anchor (\"/#faq\") or absolute URL. Required unless the link has `items`."
               },
               "isButton": {
                 "type": "boolean"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "href": {
+                      "type": "string",
+                      "description": "A site path (\"/pricing\"), anchor (\"/#faq\") or absolute URL."
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "icon": {
+                      "type": "string",
+                      "description": "Lucide icon name, e.g. \"Globe\"."
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "href"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Sub-links. The link then opens a menu of these instead of a page, so its own href and isButton are ignored."
               }
             },
             "required": [
-              "label",
-              "href"
+              "label"
             ],
             "additionalProperties": false
           },

@@ -76,7 +76,7 @@ Not every page sells. Keep one clear next step, but let the page do its own job.
 
 ## Navigation
 
-- A new page visitors should find needs a link: in `site.json`'s header (main sections only, a small set of relevant links) or footer (everything else). Add it to the existing footer column it belongs to (Product, Resources, Company, Legal); add a column only for a new group.
+- A new page visitors should find needs a link: in `site.json`'s header (main sections only, a small set of relevant links; a group of similar pages, such as solutions or features, goes in one link's `items` as a sub-menu, see `blocks.md`) or footer (everything else). Add it to the existing footer column it belongs to (Product, Resources, Company, Legal); add a column only for a new group.
 - A campaign page usually stays out of the header; link it from the footer or from related pages.
 - Renaming or removing a page: add a `redirects` entry for the old path and update every link to it.
 
