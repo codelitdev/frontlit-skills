@@ -159,7 +159,7 @@ Tested recipes (swap the violet `155,120,214` / `177,145,234` for your accent):
 Blocks can fade, slide or zoom in once as the visitor scrolls to them (settings: `blocks.md` → `animation`). Keep it quiet: the visitor should notice the content, not the effect.
 
 - **Add it when** the user asks for motion, for a new page or redesign whose direction suits it, or to match the site's other pages. Don't add it during a narrow edit.
-- **One effect for the whole site.** `{ "effect": "fade-up", "stagger": true }` suits most sites; `fade` is the calmer choice for editorial, legal and finance. Never give each section its own effect.
+- **One effect for the whole site.** On a one-page request, animate only that page and mention that the others stay still. `{ "effect": "fade-up", "stagger": true }` suits most sites; `fade` is the calmer choice for editorial, legal and finance. Never give each section its own effect.
 - **Override a block only for a reason:** `fade-left` or `fade-right` when it follows the side the media is on, `none` for long reading text, or for an embed that has its own entrance.
 - **Timing:** leave `duration` unset, or stay within 500–800 ms. Leave `delay` unset; content that arrives late feels slow.
 - **`zoom-in` and `blur` sparingly**, on one highlight block at most. `blur` is the heaviest to draw on slow phones, so never make it the site-wide default.

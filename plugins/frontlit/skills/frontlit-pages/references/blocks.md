@@ -25,7 +25,7 @@ Blocks with a title also take `titleLevel` (`h1` | `h2` | `h3`; the hero default
 | `effect` | `fade`, `fade-up`, `fade-down`, `fade-left`, `fade-right`, `zoom-in`, `blur`, `none` | Required. `fade-left` moves left, so it comes in from the right; `fade-right` comes in from the left. |
 | `duration` | 0–3000 ms | Default 700. |
 | `delay` | 0–3000 ms | Default 0. |
-| `stagger` | boolean | Default `false`: the content enters together. `true` brings in the block's text and cards one after another, 100 ms apart. Blocks without separate items still enter as a whole. |
+| `stagger` | boolean | Default `false`: the content enters together. `true` brings in the block's text and cards one after another, 100 ms apart. Works on hero, featured, grid, content, pricing, faq and banner; other blocks still enter as a whole. |
 
 - **Unset** follows the site-wide default, `theme.structure.section.animation` in `site.json`. Without one, the block doesn't animate. **`{ "effect": "none" }`** turns the default off for one block.
 - Set the site-wide default rather than repeating the setting on every block (`theme.md`). When the theme isn't yours to change, or `site.json` has no `theme`, set the same `animation` on each block of the page.
