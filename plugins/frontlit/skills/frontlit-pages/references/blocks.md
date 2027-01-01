@@ -133,5 +133,22 @@ Good for animated diagrams, data tables, tabbed code samples and logo strips wit
 
 Not page blocks: they live in `site.json` (`references/format.md`) and show on every page.
 
-- **header**: `layout` (`fixed`, `floating`, `centered`), `links: [{ "label", "href", "isButton" }]` (4–6 links), `ctaLabel` + `ctaHref` (the primary action, same as the homepage hero's), `linkAlignment`, `backdropBlur`, `logoCorners`, and `githubRepo` (`"owner/repo"` or a github.com URL; adds a GitHub icon link) with `showGithubStars: true` to show the live star count beside it. Prefer that over a plain "GitHub" text link. The logo and site name come from FrontLit's **Branding** settings, not from the file; use `get_team_settings` / `update_team_settings` (see `mcp.md`).
+- **header**: `layout` (`fixed`, `floating`, `centered`), `links: [{ "label", "href", "isButton", "items" }]` (4–6 links; see **Sub-menus** below), `ctaLabel` + `ctaHref` (the primary action, same as the homepage hero's), `linkAlignment`, `backdropBlur`, `logoCorners`, and `githubRepo` (`"owner/repo"` or a github.com URL; adds a GitHub icon link) with `showGithubStars: true` to show the live star count beside it. Prefer that over a plain "GitHub" text link. The logo and site name come from FrontLit's **Branding** settings, not from the file; use `get_team_settings` / `update_team_settings` (see `mcp.md`).
+  **Sub-menus:** a link with `items: [{ "label", "href", "description", "icon" }]` opens a menu instead of a page: a panel on desktop, an expandable group in the mobile menu. `description` (one short line) and `icon` (a Lucide name) are optional; use them on every item of a menu or on none.
+
+  ```json
+  {
+    "label": "Solutions",
+    "items": [
+      { "label": "All solutions", "href": "/solutions" },
+      { "label": "SaaS platforms", "href": "/solutions/saas", "description": "Send from each customer's domain.", "icon": "Building2" }
+    ]
+  }
+  ```
+
+  - The parent only opens the menu; its own `href` and `isButton` are ignored. If it has a page of its own, make that page the first item.
+  - In the builder: select the header, open the link and use **Add sub-link**.
+  - One level only: items can't have `items`.
+  - Use a sub-menu for 2 or more pages of one kind (solutions, features, resources), about 3–8 items. Keep Pricing and other key pages as plain links.
+  - More than about 5 top-level links plus several buttons don't fit on a laptop screen. Group links into sub-menus instead of adding more.
 - **footer**: `layout` (`columns`, `centered`, `minimal`), `showLogo` (the Branding logo beside the site name; default `true`), `tagline`, `socials` (profile URLs keyed `facebook`, `twitter`, `instagram`, `linkedin`, `youtube`, `discord`, `github`; each shows as an icon link), `columns: [{ "title", "links": [{ "label", "href" }] }]`, `copyrightText`, `showThemeSwitcher`.

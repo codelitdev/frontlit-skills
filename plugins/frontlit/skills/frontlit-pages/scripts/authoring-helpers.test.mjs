@@ -44,6 +44,13 @@ r=run('node',[join(scripts,'check.mjs'),'frontlit'],textDir);assert.equal(r.stat
 for(const m of [/in 1 page\(s\) \(FrontLit plugin \d+\.\d+\.\d+\)/,/plugin may be outdated: run `claude plugin update frontlit@frontlit`/,/Heading level 1 is unsupported/,/Heading level 5 is unsupported/,/Tables are unsupported/,/Images are unsupported in block rich text; use a Media block/])assert.match(r.text,m);
 writeFileSync(join(textDir,'frontlit/pages/index.json'),textPage('## Plans\n\n- **One**\n\n> Quote\n\n```md\n| a | b |\n| - | - |\n![x](y.png)\n# not a heading\n```\n\n---\n\n#### Small [link](/pricing)'));
 r=run('node',[join(scripts,'check.mjs'),'frontlit'],textDir);assert.equal(r.status,0,r.text);assert.doesNotMatch(r.text,/UNSUPPORTED_MARKDOWN|settings\/text  HEADING_LEVEL/,r.text);
+const menuSite=links=>writeFileSync(join(textDir,'frontlit/site.json'),JSON.stringify({$schema:'https://frontlit.app/schema/site.v1.json',header:{links}}));
+menuSite([{label:'Solutions',items:[{label:'Docs',href:'/docs/start',description:'Read the guides.',icon:'BookOpen'}]}]);
+r=run('node',[join(scripts,'check.mjs'),'frontlit'],textDir);assert.equal(r.status,0,r.text);
+menuSite([{label:'Solutions',items:[{label:'Missing',href:'/missing'}]}]);
+r=run('node',[join(scripts,'check.mjs'),'frontlit'],textDir);assert.equal(r.status,1,r.text);assert.match(r.text,/header\/links\/0\/items\/0\/href  LINK_TARGET_MISSING/);
+menuSite([{label:'Solutions'},{label:'Empty',items:[]}]);
+r=run('node',[join(scripts,'check.mjs'),'frontlit'],textDir);assert.equal(r.status,1,r.text);assert.equal(r.text.match(/A link needs an href or items/g)?.length,2,r.text);
 const feedDir=mkdtempSync(join(tmpdir(),'frontlit-feed-h1-'));mkdirSync(join(feedDir,'frontlit/pages'),{recursive:true});
 const feedPage=layout=>JSON.stringify({$schema:'https://frontlit.app/schema/page.v1.json',title:'Blog',description:'Posts from the team.',layout});
 writeFileSync(join(feedDir,'frontlit/pages/blog.json'),feedPage([{name:'content-feed'}]));
