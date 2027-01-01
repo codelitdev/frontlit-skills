@@ -231,6 +231,45 @@
                     ],
                     "additionalProperties": false
                   },
+                  "animation": {
+                    "type": "object",
+                    "properties": {
+                      "effect": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "fade",
+                          "fade-up",
+                          "fade-down",
+                          "fade-left",
+                          "fade-right",
+                          "zoom-in",
+                          "blur"
+                        ]
+                      },
+                      "duration": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 3000,
+                        "description": "Length in ms; 700 when unset."
+                      },
+                      "delay": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 3000,
+                        "description": "Wait in ms before it starts."
+                      },
+                      "stagger": {
+                        "type": "boolean",
+                        "description": "Bring in the block's items (text lines, cards) one after another."
+                      }
+                    },
+                    "required": [
+                      "effect"
+                    ],
+                    "additionalProperties": false,
+                    "description": "How the block enters as the visitor scrolls to it. Unset uses the theme's `structure.section.animation`; `none` turns it off."
+                  },
                   "layout": {
                     "type": "string",
                     "enum": [
@@ -547,6 +586,45 @@
                     ],
                     "additionalProperties": false
                   },
+                  "animation": {
+                    "type": "object",
+                    "properties": {
+                      "effect": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "fade",
+                          "fade-up",
+                          "fade-down",
+                          "fade-left",
+                          "fade-right",
+                          "zoom-in",
+                          "blur"
+                        ]
+                      },
+                      "duration": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 3000,
+                        "description": "Length in ms; 700 when unset."
+                      },
+                      "delay": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 3000,
+                        "description": "Wait in ms before it starts."
+                      },
+                      "stagger": {
+                        "type": "boolean",
+                        "description": "Bring in the block's items (text lines, cards) one after another."
+                      }
+                    },
+                    "required": [
+                      "effect"
+                    ],
+                    "additionalProperties": false,
+                    "description": "How the block enters as the visitor scrolls to it. Unset uses the theme's `structure.section.animation`; `none` turns it off."
+                  },
                   "layout": {
                     "type": "string",
                     "enum": [
@@ -828,6 +906,45 @@
                     ],
                     "additionalProperties": false
                   },
+                  "animation": {
+                    "type": "object",
+                    "properties": {
+                      "effect": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "fade",
+                          "fade-up",
+                          "fade-down",
+                          "fade-left",
+                          "fade-right",
+                          "zoom-in",
+                          "blur"
+                        ]
+                      },
+                      "duration": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 3000,
+                        "description": "Length in ms; 700 when unset."
+                      },
+                      "delay": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 3000,
+                        "description": "Wait in ms before it starts."
+                      },
+                      "stagger": {
+                        "type": "boolean",
+                        "description": "Bring in the block's items (text lines, cards) one after another."
+                      }
+                    },
+                    "required": [
+                      "effect"
+                    ],
+                    "additionalProperties": false,
+                    "description": "How the block enters as the visitor scrolls to it. Unset uses the theme's `structure.section.animation`; `none` turns it off."
+                  },
                   "text": {
                     "type": "string",
                     "description": "Markdown: paragraphs, headings (## to ####), - and 1. lists, > quotes, ``` code blocks, --- dividers and line breaks (two trailing spaces), with **bold**, *italic*, ~~strike~~, `code` and [links](https://… or /path or mailto:…). Nothing else: no # headings, tables, images, raw HTML or <Block> tags (use page blocks for media and embeds).",
@@ -1036,6 +1153,45 @@
                       "type"
                     ],
                     "additionalProperties": false
+                  },
+                  "animation": {
+                    "type": "object",
+                    "properties": {
+                      "effect": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "fade",
+                          "fade-up",
+                          "fade-down",
+                          "fade-left",
+                          "fade-right",
+                          "zoom-in",
+                          "blur"
+                        ]
+                      },
+                      "duration": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 3000,
+                        "description": "Length in ms; 700 when unset."
+                      },
+                      "delay": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 3000,
+                        "description": "Wait in ms before it starts."
+                      },
+                      "stagger": {
+                        "type": "boolean",
+                        "description": "Bring in the block's items (text lines, cards) one after another."
+                      }
+                    },
+                    "required": [
+                      "effect"
+                    ],
+                    "additionalProperties": false,
+                    "description": "How the block enters as the visitor scrolls to it. Unset uses the theme's `structure.section.animation`; `none` turns it off."
                   },
                   "layout": {
                     "type": "string",
@@ -1330,6 +1486,45 @@
                       "type"
                     ],
                     "additionalProperties": false
+                  },
+                  "animation": {
+                    "type": "object",
+                    "properties": {
+                      "effect": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "fade",
+                          "fade-up",
+                          "fade-down",
+                          "fade-left",
+                          "fade-right",
+                          "zoom-in",
+                          "blur"
+                        ]
+                      },
+                      "duration": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 3000,
+                        "description": "Length in ms; 700 when unset."
+                      },
+                      "delay": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 3000,
+                        "description": "Wait in ms before it starts."
+                      },
+                      "stagger": {
+                        "type": "boolean",
+                        "description": "Bring in the block's items (text lines, cards) one after another."
+                      }
+                    },
+                    "required": [
+                      "effect"
+                    ],
+                    "additionalProperties": false,
+                    "description": "How the block enters as the visitor scrolls to it. Unset uses the theme's `structure.section.animation`; `none` turns it off."
                   },
                   "title": {
                     "type": "string",
@@ -1667,6 +1862,45 @@
                     ],
                     "additionalProperties": false
                   },
+                  "animation": {
+                    "type": "object",
+                    "properties": {
+                      "effect": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "fade",
+                          "fade-up",
+                          "fade-down",
+                          "fade-left",
+                          "fade-right",
+                          "zoom-in",
+                          "blur"
+                        ]
+                      },
+                      "duration": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 3000,
+                        "description": "Length in ms; 700 when unset."
+                      },
+                      "delay": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 3000,
+                        "description": "Wait in ms before it starts."
+                      },
+                      "stagger": {
+                        "type": "boolean",
+                        "description": "Bring in the block's items (text lines, cards) one after another."
+                      }
+                    },
+                    "required": [
+                      "effect"
+                    ],
+                    "additionalProperties": false,
+                    "description": "How the block enters as the visitor scrolls to it. Unset uses the theme's `structure.section.animation`; `none` turns it off."
+                  },
                   "media": {
                     "type": "object",
                     "properties": {
@@ -1911,6 +2145,45 @@
                       "type"
                     ],
                     "additionalProperties": false
+                  },
+                  "animation": {
+                    "type": "object",
+                    "properties": {
+                      "effect": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "fade",
+                          "fade-up",
+                          "fade-down",
+                          "fade-left",
+                          "fade-right",
+                          "zoom-in",
+                          "blur"
+                        ]
+                      },
+                      "duration": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 3000,
+                        "description": "Length in ms; 700 when unset."
+                      },
+                      "delay": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 3000,
+                        "description": "Wait in ms before it starts."
+                      },
+                      "stagger": {
+                        "type": "boolean",
+                        "description": "Bring in the block's items (text lines, cards) one after another."
+                      }
+                    },
+                    "required": [
+                      "effect"
+                    ],
+                    "additionalProperties": false,
+                    "description": "How the block enters as the visitor scrolls to it. Unset uses the theme's `structure.section.animation`; `none` turns it off."
                   },
                   "items": {
                     "type": "array",
@@ -2196,6 +2469,45 @@
                       "type"
                     ],
                     "additionalProperties": false
+                  },
+                  "animation": {
+                    "type": "object",
+                    "properties": {
+                      "effect": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "fade",
+                          "fade-up",
+                          "fade-down",
+                          "fade-left",
+                          "fade-right",
+                          "zoom-in",
+                          "blur"
+                        ]
+                      },
+                      "duration": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 3000,
+                        "description": "Length in ms; 700 when unset."
+                      },
+                      "delay": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 3000,
+                        "description": "Wait in ms before it starts."
+                      },
+                      "stagger": {
+                        "type": "boolean",
+                        "description": "Bring in the block's items (text lines, cards) one after another."
+                      }
+                    },
+                    "required": [
+                      "effect"
+                    ],
+                    "additionalProperties": false,
+                    "description": "How the block enters as the visitor scrolls to it. Unset uses the theme's `structure.section.animation`; `none` turns it off."
                   },
                   "layout": {
                     "type": "string",
@@ -2555,6 +2867,45 @@
                     ],
                     "additionalProperties": false
                   },
+                  "animation": {
+                    "type": "object",
+                    "properties": {
+                      "effect": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "fade",
+                          "fade-up",
+                          "fade-down",
+                          "fade-left",
+                          "fade-right",
+                          "zoom-in",
+                          "blur"
+                        ]
+                      },
+                      "duration": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 3000,
+                        "description": "Length in ms; 700 when unset."
+                      },
+                      "delay": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 3000,
+                        "description": "Wait in ms before it starts."
+                      },
+                      "stagger": {
+                        "type": "boolean",
+                        "description": "Bring in the block's items (text lines, cards) one after another."
+                      }
+                    },
+                    "required": [
+                      "effect"
+                    ],
+                    "additionalProperties": false,
+                    "description": "How the block enters as the visitor scrolls to it. Unset uses the theme's `structure.section.animation`; `none` turns it off."
+                  },
                   "layout": {
                     "type": "string",
                     "enum": [
@@ -2837,6 +3188,45 @@
                     ],
                     "additionalProperties": false
                   },
+                  "animation": {
+                    "type": "object",
+                    "properties": {
+                      "effect": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "fade",
+                          "fade-up",
+                          "fade-down",
+                          "fade-left",
+                          "fade-right",
+                          "zoom-in",
+                          "blur"
+                        ]
+                      },
+                      "duration": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 3000,
+                        "description": "Length in ms; 700 when unset."
+                      },
+                      "delay": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 3000,
+                        "description": "Wait in ms before it starts."
+                      },
+                      "stagger": {
+                        "type": "boolean",
+                        "description": "Bring in the block's items (text lines, cards) one after another."
+                      }
+                    },
+                    "required": [
+                      "effect"
+                    ],
+                    "additionalProperties": false,
+                    "description": "How the block enters as the visitor scrolls to it. Unset uses the theme's `structure.section.animation`; `none` turns it off."
+                  },
                   "layout": {
                     "type": "string",
                     "enum": [
@@ -3104,6 +3494,45 @@
                     ],
                     "additionalProperties": false
                   },
+                  "animation": {
+                    "type": "object",
+                    "properties": {
+                      "effect": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "fade",
+                          "fade-up",
+                          "fade-down",
+                          "fade-left",
+                          "fade-right",
+                          "zoom-in",
+                          "blur"
+                        ]
+                      },
+                      "duration": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 3000,
+                        "description": "Length in ms; 700 when unset."
+                      },
+                      "delay": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 3000,
+                        "description": "Wait in ms before it starts."
+                      },
+                      "stagger": {
+                        "type": "boolean",
+                        "description": "Bring in the block's items (text lines, cards) one after another."
+                      }
+                    },
+                    "required": [
+                      "effect"
+                    ],
+                    "additionalProperties": false,
+                    "description": "How the block enters as the visitor scrolls to it. Unset uses the theme's `structure.section.animation`; `none` turns it off."
+                  },
                   "layout": {
                     "type": "string",
                     "enum": [
@@ -3361,6 +3790,45 @@
                     ],
                     "additionalProperties": false
                   },
+                  "animation": {
+                    "type": "object",
+                    "properties": {
+                      "effect": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "fade",
+                          "fade-up",
+                          "fade-down",
+                          "fade-left",
+                          "fade-right",
+                          "zoom-in",
+                          "blur"
+                        ]
+                      },
+                      "duration": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 3000,
+                        "description": "Length in ms; 700 when unset."
+                      },
+                      "delay": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 3000,
+                        "description": "Wait in ms before it starts."
+                      },
+                      "stagger": {
+                        "type": "boolean",
+                        "description": "Bring in the block's items (text lines, cards) one after another."
+                      }
+                    },
+                    "required": [
+                      "effect"
+                    ],
+                    "additionalProperties": false,
+                    "description": "How the block enters as the visitor scrolls to it. Unset uses the theme's `structure.section.animation`; `none` turns it off."
+                  },
                   "layout": {
                     "type": "string",
                     "enum": [
@@ -3616,6 +4084,45 @@
                     ],
                     "additionalProperties": false
                   },
+                  "animation": {
+                    "type": "object",
+                    "properties": {
+                      "effect": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "fade",
+                          "fade-up",
+                          "fade-down",
+                          "fade-left",
+                          "fade-right",
+                          "zoom-in",
+                          "blur"
+                        ]
+                      },
+                      "duration": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 3000,
+                        "description": "Length in ms; 700 when unset."
+                      },
+                      "delay": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 3000,
+                        "description": "Wait in ms before it starts."
+                      },
+                      "stagger": {
+                        "type": "boolean",
+                        "description": "Bring in the block's items (text lines, cards) one after another."
+                      }
+                    },
+                    "required": [
+                      "effect"
+                    ],
+                    "additionalProperties": false,
+                    "description": "How the block enters as the visitor scrolls to it. Unset uses the theme's `structure.section.animation`; `none` turns it off."
+                  },
                   "contentType": {
                     "type": "string",
                     "enum": [
@@ -3839,6 +4346,45 @@
                       "type"
                     ],
                     "additionalProperties": false
+                  },
+                  "animation": {
+                    "type": "object",
+                    "properties": {
+                      "effect": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "fade",
+                          "fade-up",
+                          "fade-down",
+                          "fade-left",
+                          "fade-right",
+                          "zoom-in",
+                          "blur"
+                        ]
+                      },
+                      "duration": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 3000,
+                        "description": "Length in ms; 700 when unset."
+                      },
+                      "delay": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 3000,
+                        "description": "Wait in ms before it starts."
+                      },
+                      "stagger": {
+                        "type": "boolean",
+                        "description": "Bring in the block's items (text lines, cards) one after another."
+                      }
+                    },
+                    "required": [
+                      "effect"
+                    ],
+                    "additionalProperties": false,
+                    "description": "How the block enters as the visitor scrolls to it. Unset uses the theme's `structure.section.animation`; `none` turns it off."
                   },
                   "code": {
                     "type": "string",

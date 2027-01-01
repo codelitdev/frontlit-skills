@@ -58,7 +58,7 @@ Page SEO lives outside the block list. Follow `seo.md` for the builder's SEO pan
 - If you set `titleSize`, set all three breakpoints and check real line breaks at 390 px. Use 32–40 px as a starting point for ordinary mobile headings; larger campaign type needs enough room and a short title.
 - Every color you set (`background.backgroundColor`, overlays, marquee item colors) needs a dark-mode value or must work on both. Check the preview in both modes.
 - Alternate section backgrounds sparingly (e.g. one tinted band for proof, a contrasting closing banner). A page where every section has a different background reads as noise. Tested texture and glow recipes (grain, mesh, eclipse arc, light beam) are in `references/design.md`.
-- Purposeful motion is welcome (a diagram that shows the flow, a logo strip, a slow glow). Every animation needs a `prefers-reduced-motion` fallback. Nothing essential may depend on motion, and text people are reading never moves. Usually no more than two moving things should be in view at once.
+- Purposeful motion is welcome (a diagram that shows the flow, a logo strip, a slow glow). Every animation needs a `prefers-reduced-motion` fallback. Nothing essential may depend on motion, and text people are reading never loops or drifts (a one-time block entrance through the `animation` setting is fine). Usually no more than two moving things should be in view at once.
 - Keep hero text clearly legible over any background, especially at 390 px wide: contrast ≥ 4.5:1 for body and ≥ 3:1 for large headings, and texture masked away from text.
 - For layout, hierarchy and a visual QA checklist, see `references/design.md`; for site-wide theme creation, see `references/theme.md`.
 
@@ -212,4 +212,4 @@ These are optional software-marketing examples. Use only the recipes that fit th
 - No demo copy, placeholder text, lorem ipsum or invented facts. Placeholders the user must fill are listed in the PR.
 - One H1; title and description set and within length; social image set for pages that get shared.
 - Every button and header/footer link goes somewhere real; anchors have matching `cssId`s.
-- You looked at every changed page in the local preview (`npx @frontlit/preview@alpha frontlit`) and then the **FrontLit / pages preview**, on desktop and mobile, in light and dark.
+- You looked at every changed page in the local preview (`npx @frontlit/preview@latest frontlit`) and then the **FrontLit / pages preview**, on desktop and mobile, in light and dark.

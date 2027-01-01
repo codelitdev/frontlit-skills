@@ -25,7 +25,7 @@ Discover relevant FrontLit tools before declaring MCP unavailable; clients may p
 Read these as needed:
 
 - `references/format.md`: files, page and `site.json` keys, Markdown, media, links, validation codes and canonical form. **Read before writing any file.**
-- `references/blocks.md`: every block, its settings and what it's good for. **Read before choosing blocks.**
+- `references/blocks.md`: every block, its settings and what it's good for. **Read before choosing blocks.** Includes `animation`, the built-in scroll entrance.
 - `references/writing.md`: page structure, headings, copy and section recipes.
 - `references/seo.md`: page-level title, description, search visibility and social card image; builder, Git and MCP routes. **Read before creating a page or editing page SEO.**
 - `references/design.md`: page styles, section variations, page skeletons, hierarchy, rhythm, hero legibility, backgrounds (with `background-presets.json`), logo strips, diagrams and tables. **Read before planning a page**: pick a style first.
@@ -71,7 +71,7 @@ It validates every page, translation, `site.json` and `site.<code>.json` against
 Schema checks establish import validity, not visual quality. Look at the pages while you edit with FrontLit's local preview (Node 20.19+ or 22.12+; no FrontLit login or backend), run from the repository root:
 
 ```bash
-npx @frontlit/preview@alpha frontlit
+npx @frontlit/preview@latest frontlit
 ```
 
 It serves every `pages/*.json` at http://127.0.0.1:4310 (`--port` to change) with the real page-builder renderer, fonts, theme and `site.json` chrome, and reloads the browser on every save; invalid files show diagnostics until the next edit fixes them. Use the toolbar to switch pages and light/dark mode, and browser device emulation for 390 px. Branding (site title, subtitle, logo) isn't in the Git site format, so the header shows a placeholder until you add a gitignored `preview.context.json` in the site folder; it can also hold `feeds` fixtures for content-feed routes:

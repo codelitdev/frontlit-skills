@@ -13,7 +13,7 @@ The theme is site-wide. Inspect the current theme and pages before changing it, 
 | `theme.colors` | Both `light` and `dark`. Each mode requires the full color set, including foreground pairs, charts, sidebar colors and shadow tokens. A palette with only background and primary colors is invalid. |
 | `theme.typography` | `preheader`, `header1`–`header4`, `subheader1`–`subheader2`, `text1`, `text2`, `link`, `button`, `input` and `caption`. Each style requires `fontFamily`, `fontSize` and `fontWeight`. `display` and `code` are optional styles. |
 | `theme.interactives` | `button`, `link`, `card` and `input` objects. Menu, dialog, popover and tooltip styles are optional. Nested padding, border, radius and shadow values use the schema's enums. |
-| `theme.structure` | `page.width` and `section.padding.x` / `section.padding.y`. Section dividers are optional. |
+| `theme.structure` | `page.width` and `section.padding.x` / `section.padding.y`. Section dividers and `section.animation` are optional. |
 | `theme.highlight` | Optional: `color` or `marker`. |
 
 Every object rejects unknown fields. Start from the current or exported full theme, or from a complete FrontLit preset, then change the values the design calls for. Check the schema again when adding an optional field or writing a value by hand. Run `scripts/check.mjs` against the site folder after editing `site.json`; a visually good theme that fails schema validation cannot publish.
@@ -56,6 +56,8 @@ In **Theme → Typography**, choose available FrontLit fonts for `display`, head
 Use `theme.interactives` for button, link, card, input, menu and overlay treatment: padding, borders, corner radius and shadows. Use `theme.structure.page.width` and `theme.structure.section.padding` for the site's default width and rhythm. Match controls to the chosen direction: a restrained editorial site may use subtle borders and modest radii; a playful one can use fuller corners and softer surfaces. Keep related controls consistent.
 
 Check that buttons look clickable, secondary actions are distinguishable, inputs and disabled states are understandable, and focus remains visible. Give the page enough width for grids and media without making paragraphs too wide. Set strong defaults in the theme; use per-block width and padding overrides only when a section has a reason to differ.
+
+To animate every block as visitors scroll to it, set `theme.structure.section.animation`, for example `{ "effect": "fade-up", "stagger": true }`. In the builder it is **Edit theme → Structure → Section → Animate on scroll**. It applies to every page, so treat it like any other theme change. Settings are in `blocks.md` → `animation`, and advice on using it is in `design.md` → Motion.
 
 ## 5. Apply and review in the page builder
 

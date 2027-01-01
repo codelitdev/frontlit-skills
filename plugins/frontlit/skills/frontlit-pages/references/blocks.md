@@ -14,8 +14,25 @@ The editor's **SEO** panel is page-level metadata, outside the block list. For i
 | `verticalPadding` | `py-0` … `py-64` | Section spacing. Leave unset to follow the theme; use `py-8`/`py-10` to tighten a band, `py-24`+ for a big hero. |
 | `maxWidth` | `max-w-2xl` … `max-w-7xl` | Content width. Narrow (`max-w-3xl`) for prose and FAQs. |
 | `background` | object | Section background: `{ "type": "color", "backgroundColor": "#0f172a", "backgroundColorDark": "#020617" }`, `{ "type": "gradient", "backgroundImage": "linear-gradient(…)" }` or `{ "type": "image", "media": { "url": "…" }, "overlay": { "color": "#000", "blendMode": "normal", "opacity": 5 } }`. Always give a dark-mode value (`backgroundColorDark`, `backgroundImageDark`, `overlay.colorDark`) when you set a color. |
+| `animation` | object | How the block enters, once, as the visitor scrolls to it: `{ "effect": "fade-up", "stagger": true }`. See below. |
 
 Blocks with a title also take `titleLevel` (`h1` | `h2` | `h3`; the hero defaults to `h1`, every other block to `h2`) and `titleSize` (`{ "mobile": 32, "tablet": 40, "desktop": 56 }` in px; unset breakpoints keep the theme size; prefer leaving it unset).
+
+### `animation`
+
+| Key | Values | Notes |
+| --- | --- | --- |
+| `effect` | `fade`, `fade-up`, `fade-down`, `fade-left`, `fade-right`, `zoom-in`, `blur`, `none` | Required. `fade-left` moves left, so it comes in from the right; `fade-right` comes in from the left. |
+| `duration` | 0–3000 ms | Default 700. |
+| `delay` | 0–3000 ms | Default 0. |
+| `stagger` | boolean | Default `false`: the content enters together. `true` brings in the block's text and cards one after another, 100 ms apart. Works on hero, featured, grid, content, pricing, faq and banner; other blocks still enter as a whole. |
+
+- **Unset** follows the site-wide default, `theme.structure.section.animation` in `site.json`. Without one, the block doesn't animate. **`{ "effect": "none" }`** turns the default off for one block.
+- Set the site-wide default rather than repeating the setting on every block (`theme.md`). When the theme isn't yours to change, or `site.json` has no `theme`, set the same `animation` on each block of the page.
+- Only the content moves; section backgrounds, the header and the footer stay still. The page's first block plays on load.
+- FrontLit already shows everything at once to visitors who prefer reduced motion or have no JavaScript. Don't write an embed for an entrance effect.
+
+When and how much to animate: `design.md` → Motion.
 
 ## hero
 
