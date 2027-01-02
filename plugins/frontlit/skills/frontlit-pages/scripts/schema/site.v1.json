@@ -2730,6 +2730,139 @@
               },
               "additionalProperties": false
             },
+            "accordion": {
+              "type": "object",
+              "properties": {
+                "padding": {
+                  "type": "object",
+                  "properties": {
+                    "x": {
+                      "type": "string",
+                      "enum": [
+                        "px-0",
+                        "px-1",
+                        "px-2",
+                        "px-3",
+                        "px-4",
+                        "px-5",
+                        "px-6",
+                        "px-8",
+                        "px-10",
+                        "px-12",
+                        "px-16",
+                        "px-20",
+                        "px-24",
+                        "px-32",
+                        "px-40",
+                        "px-48",
+                        "px-56",
+                        "px-64"
+                      ]
+                    },
+                    "y": {
+                      "type": "string",
+                      "enum": [
+                        "py-0",
+                        "py-1",
+                        "py-2",
+                        "py-3",
+                        "py-4",
+                        "py-5",
+                        "py-6",
+                        "py-8",
+                        "py-10",
+                        "py-12",
+                        "py-16",
+                        "py-20",
+                        "py-24",
+                        "py-32",
+                        "py-40",
+                        "py-48",
+                        "py-56",
+                        "py-64"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "border": {
+                  "type": "object",
+                  "properties": {
+                    "width": {
+                      "type": "string",
+                      "enum": [
+                        "border",
+                        "border-0",
+                        "border-2",
+                        "border-4",
+                        "border-8"
+                      ]
+                    },
+                    "radius": {
+                      "type": "string",
+                      "enum": [
+                        "rounded-none",
+                        "rounded-sm",
+                        "rounded",
+                        "rounded-md",
+                        "rounded-lg",
+                        "rounded-xl",
+                        "rounded-2xl",
+                        "rounded-3xl",
+                        "rounded-full"
+                      ]
+                    },
+                    "style": {
+                      "type": "string",
+                      "enum": [
+                        "border-solid",
+                        "border-dashed",
+                        "border-dotted",
+                        "border-double",
+                        "border-hidden",
+                        "border-none"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "shadow": {
+                  "type": "string",
+                  "enum": [
+                    "shadow-2xs",
+                    "shadow-xs",
+                    "shadow-sm",
+                    "shadow-md",
+                    "shadow-lg",
+                    "shadow-xl",
+                    "shadow-2xl",
+                    "shadow-none"
+                  ]
+                },
+                "custom": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            },
+            "badge": {
+              "type": "object",
+              "properties": {
+                "custom": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            },
+            "icon": {
+              "type": "object",
+              "properties": {
+                "custom": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            },
             "link": {
               "type": "object",
               "properties": {
@@ -3171,6 +3304,24 @@
               "required": [
                 "width"
               ],
+              "additionalProperties": false
+            },
+            "header": {
+              "type": "object",
+              "properties": {
+                "custom": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            },
+            "footer": {
+              "type": "object",
+              "properties": {
+                "custom": {
+                  "type": "string"
+                }
+              },
               "additionalProperties": false
             },
             "section": {
