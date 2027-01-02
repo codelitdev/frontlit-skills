@@ -52,7 +52,7 @@ Labels below are FrontLit's at the time of writing. If a label differs, look for
 - **Website → Pages** shows a chip per language on each page. A missing one says **Add translation**: it creates the translation as a copy of the source and opens it. An existing one shows its status (draft, live, **Outdated** when the source changed since) and opens it.
 - Translate the text only (titles, descriptions, captions, alt, SEO); keep the blocks, order and anchors. Point internal links at translated pages (`/fr/pricing`) where they exist.
 - Each language can have its own header and footer: edit them while a translation of that language is open.
-- A translation publishes only after its source is live. When the repository owns the pages, **Create pull request** proposes `pages/<code>/<name>.json` (and `site.<code>.json` for that language's header or footer).
+- A translation publishes only after its source is live. When the repository owns the pages, **Create pull request** proposes `pages/<code>/<path>.json` (and `site.<code>.json` for that language's header or footer).
 - Blog, changelog, help and docs pages have no translations.
 
 ## Rich text and articles

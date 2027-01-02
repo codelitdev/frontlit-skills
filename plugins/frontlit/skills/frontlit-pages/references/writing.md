@@ -43,7 +43,7 @@ Pull facts from the repository, existing site or user. Never invent prices, menu
 
 ## SEO
 
-Page SEO lives outside the block list. Follow `seo.md` for the builder's SEO panel, Git fields, search visibility and social card image. File name = URL: choose a short, lowercase, hyphenated, descriptive slug (`pricing.json`, `vs-notion.json`). When renaming a live page, add a `redirects` entry in `site.json` from the old path. Link related pages and docs where useful to visitors.
+Page SEO lives outside the block list. Follow `seo.md` for the builder's SEO panel, Git fields, search visibility and social card image. File path = URL: choose a short, lowercase, hyphenated, descriptive slug (`pricing.json`, `integrations/zoom.json`). Use a folder for a group of similar pages. When renaming or moving a live page, add a `redirects` entry in `site.json` from the old path. Link related pages and docs where useful to visitors.
 
 ## Media
 

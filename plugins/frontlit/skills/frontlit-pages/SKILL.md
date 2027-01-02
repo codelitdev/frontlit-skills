@@ -15,7 +15,7 @@ FrontLit can publish a site's landing pages from a folder of JSON files in the t
 | Website name, site title, or branding across the website | FrontLit branding; use `get_team_settings` → `update_team_settings` → `get_team_settings`, even when pages are Git-managed. See `references/mcp.md`. |
 | One page's search or social metadata | Page JSON SEO fields in Git; builder **Edit SEO settings** or MCP `edit_page` for builder-owned pages. See `references/seo.md`. |
 | The heading visitors read on a page | Hero block `settings.title`; this is separate from SEO and branding. |
-| Translating pages, or adding a language | `pages/<locale>/<name>.json` plus `locales` in `site.json` for Git-managed pages (`references/format.md` → Translations); builder **Add translation** otherwise (`references/builder.md`). |
+| Translating pages, or adding a language | `pages/<locale>/<path>.json` plus `locales` in `site.json` for Git-managed pages (`references/format.md` → Translations); builder **Add translation** otherwise (`references/builder.md`). |
 | Shared navigation, footer, theme or redirects | `site.json` for Git-managed pages; follow builder guidance for builder-owned pages. Branding is stored separately. |
 
 Interpret “site title” or “website name” as branding unless the user identifies a particular page or its SEO. Resolve remaining ambiguity from context, then ask only if the target is still unclear. A branding request must not be substituted with a homepage SEO edit. `site.json` has no branding/title field.
@@ -45,7 +45,7 @@ Read these as needed:
 
 FrontLit's ICP is SaaS founders; the websites they create can serve any domain. Establish the site's business, visitor intent and visual references before choosing a layout. Use the existing brand and user-supplied competitors as evidence; when the direction is unclear, ask for one or two references while continuing source/content discovery. Domain alone does not determine the style: a restaurant, food publication and cooking course need different treatments. See `references/design.md` for direction and `references/writing.md` for content structure.
 
-1. **Read what's there first:** every file in `pages/`, and `site.json`. Preserve useful content and anchor ids (`cssId`); match the existing visual direction unless the user asks to change it. The folder owns *every* page on the site: a page whose file you delete goes offline, including `blog.json`, `docs.json`, `changelog.json` and `help.json`.
+1. **Read what's there first:** every file in `pages/` and its folders, and `site.json`. Preserve useful content and anchor ids (`cssId`); match the existing visual direction unless the user asks to change it. The folder owns *every* page on the site: a page whose file you delete goes offline, including `blog.json`, `docs.json`, `changelog.json` and `help.json`.
 2. **Plan the page** before writing JSON: the domain, visitor purpose, visual direction, available content and section list (see `references/writing.md`). Choose blocks after the composition; use a scoped embed when a distinctive layout cannot reasonably be expressed by native blocks (see `references/embeds.md`).
 3. **Write the file** following `references/format.md`:
    - Start with `"$schema": "https://frontlit.app/schema/page.v1.json"`, then `title`, `description`, `layout`.
@@ -53,7 +53,7 @@ FrontLit's ICP is SaaS founders; the websites they create can serve any domain. 
    - One H1 per page, normally the hero. On blog, docs and changelog pages the content feed renders the H1, so a hero there uses `"titleLevel": "h2"`. A custom composition can own the H1; do not add a redundant hero merely to satisfy the checker. Verify the rendered heading hierarchy when embeds contain headings.
    - Never put a header or footer block in a page; edit `site.json` instead.
 4. Header and footer links must point at pages that exist (or the release fails). Adding a page the visitor should find? Add it to `site.json` too.
-5. **Translating** (see `references/format.md` → Translations): confirm the language is in `site.json` `locales` (adding one publishes it on merge; ask first). Copy the source to `pages/<code>/<same-name>.json` and translate only the text; keep blocks, keys, `cssId` and media. Point internal links at translated pages where they exist (`/fr/pricing`). Translate the header and footer in `site.<code>.json` if the language needs its own. When you change a source page, update its existing translations in the same pull request or list them as outdated.
+5. **Translating** (see `references/format.md` → Translations): confirm the language is in `site.json` `locales` (adding one publishes it on merge; ask first). Copy the source to the same path under `pages/<code>/` and translate only the text; keep blocks, keys, `cssId` and media. Point internal links at translated pages where they exist (`/fr/pricing`). Translate the header and footer in `site.<code>.json` if the language needs its own. When you change a source page, update its existing translations in the same pull request or list them as outdated.
 
 ## 3. Validate and format, then commit
 
@@ -63,7 +63,7 @@ Run the checker bundled with this skill (Node 18+, no dependencies). It is `scri
 node <path-to-this-skill>/scripts/check.mjs frontlit --fix
 ```
 
-It validates every page, translation, `site.json` and `site.<code>.json` against the bundled `page.v1` / `site.v1` schemas and FrontLit's import rules (file names, reserved routes, language folders and translation pairing, content feeds, header/footer links, repository images), and warns about demo content, unknown icons, placeholders, heading levels, SEO fields and links. With `--fix`, and only when there are no errors, it then rewrites pages and site files in canonical form (key order, settings equal to a block default dropped, 2-space indent, trailing newline: the form FrontLit writes). One run does both; fix the reported errors, rerun after changes, then commit. For existing sites, add `--changed` to expand warnings only for working-tree changes relative to HEAD, including staged and untracked files; the whole site is still validated and errors are always reported.
+It validates every page, translation, `site.json` and `site.<code>.json` against the bundled `page.v1` / `site.v1` schemas and FrontLit's import rules (file and folder names, reserved routes, language folders and translation pairing, content feeds, header/footer links, repository images), and warns about demo content, unknown icons, placeholders, heading levels, SEO fields and links. With `--fix`, and only when there are no errors, it then rewrites pages and site files in canonical form (key order, settings equal to a block default dropped, 2-space indent, trailing newline: the form FrontLit writes). One run does both; fix the reported errors, rerun after changes, then commit. For existing sites, add `--changed` to expand warnings only for working-tree changes relative to HEAD, including staged and untracked files; the whole site is still validated and errors are always reported.
 
 - **Fix every error and actionable warning in files you changed.** Verify suspected false positives against the rendered page and document them rather than distorting the design to satisfy a checker limitation. Warnings in files you didn't touch: leave them, and list them in the pull request.
 - `DEMO_CONTENT` means a visible setting is unset and the block's demo copy would show. Set it, or `""` / `[]` to hide it.
@@ -74,7 +74,7 @@ Schema checks establish import validity, not visual quality. Look at the pages w
 npx @frontlit/preview@latest frontlit
 ```
 
-It serves every `pages/*.json` at http://127.0.0.1:4310 (`--port` to change) with the real page-builder renderer, fonts, theme and `site.json` chrome, and reloads the browser on every save; invalid files show diagnostics until the next edit fixes them. Use the toolbar to switch pages and light/dark mode, and browser device emulation for 390 px. Branding (site title, subtitle, logo) isn't in the Git site format, so the header shows a placeholder until you add a gitignored `preview.context.json` in the site folder; it can also hold `feeds` fixtures for content-feed routes:
+It serves every page file, folders included, at http://127.0.0.1:4310 (`--port` to change) with the real page-builder renderer, fonts, theme and `site.json` chrome, and reloads the browser on every save; invalid files show diagnostics until the next edit fixes them. Use the toolbar to switch pages and light/dark mode, and browser device emulation for 390 px. Branding (site title, subtitle, logo) isn't in the Git site format, so the header shows a placeholder until you add a gitignored `preview.context.json` in the site folder; it can also hold `feeds` fixtures for content-feed routes:
 
 ```json
 {

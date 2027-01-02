@@ -4133,7 +4133,7 @@
                   },
                   "content": {
                     "type": "string",
-                    "description": "A URL, or an iframe/script snippet.",
+                    "description": "A URL, or an iframe/script snippet. A snippet's text is part of the page's Markdown version for AI tools; add data-no-markdown to an element to leave it out.",
                     "default": ""
                   },
                   "aspectRatio": {
